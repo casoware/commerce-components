@@ -3,7 +3,7 @@
  * Plugin Name:       Casoware Commerce Components
  * Description:       Checkout and order components for WooCommerce: recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check.
  * x-release-please-start-version
- * Version:           0.1.0
+ * Version:           0.2.0
  * x-release-please-end
  * Plugin URI:        https://github.com/casoware/commerce-components
  * Author:            casoware
@@ -23,7 +23,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'CWCOMP_VERSION' ) ) {
-	define( 'CWCOMP_VERSION', '0.1.0' ); // x-release-please-version
+	define( 'CWCOMP_VERSION', '0.2.0' ); // x-release-please-version
 }
 
 if ( ! defined( 'CWCOMP_FILE' ) ) {
