@@ -10,6 +10,8 @@ use Casoware\CommerceComponents\Settings\Settings;
 final class SettingsPage {
 	private const PAGE_SLUG = 'casoware-commerce-components';
 
+	private const DOCS_URL = 'https://casoware.github.io/commerce-components/';
+
 	private ModuleRegistry $registry;
 
 	private Settings $settings;
@@ -21,6 +23,43 @@ final class SettingsPage {
 
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( CWCOMP_FILE ), array( $this, 'add_action_links' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
+	}
+
+	/**
+	 * @param array<int|string, string> $links
+	 * @return array<int|string, string>
+	 */
+	public function add_action_links( array $links ): array {
+		// The menu sits under WooCommerce, or under Settings without it.
+		$page = ( defined( 'WC_VERSION' ) ? 'admin.php' : 'options-general.php' ) . '?page=' . self::PAGE_SLUG;
+		$link = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( $page ) ),
+			esc_html__( 'Settings', 'casoware-commerce-components' )
+		);
+
+		return array_merge( array( 'settings' => $link ), $links );
+	}
+
+	/**
+	 * @param array<int|string, string> $links
+	 * @return array<int|string, string>
+	 */
+	public function add_row_meta( array $links, string $plugin_file ): array {
+		if ( plugin_basename( CWCOMP_FILE ) !== $plugin_file ) {
+			return $links;
+		}
+
+		$links[] = sprintf(
+			'<a href="%s" aria-label="%s">%s</a>',
+			esc_url( self::DOCS_URL ),
+			esc_attr__( 'View documentation for Casoware Commerce Components', 'casoware-commerce-components' ),
+			esc_html__( 'Docs', 'casoware-commerce-components' )
+		);
+
+		return $links;
 	}
 
 	public function add_menu(): void {

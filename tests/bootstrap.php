@@ -351,6 +351,18 @@ if ( ! function_exists( 'esc_html' ) ) {
 	}
 }
 
+if ( ! function_exists( 'esc_attr__' ) ) {
+	function esc_attr__( string $text, string $domain = 'default' ): string {
+		return esc_html( __( $text, $domain ) ); // phpcs:ignore WordPress.WP.I18n
+	}
+}
+
+if ( ! function_exists( 'esc_url' ) ) {
+	function esc_url( string $url ): string {
+		return esc_html( $url );
+	}
+}
+
 if ( ! function_exists( 'sanitize_email' ) ) {
 	function sanitize_email( mixed $value ): string {
 		return is_scalar( $value ) && filter_var( (string) $value, FILTER_VALIDATE_EMAIL )
