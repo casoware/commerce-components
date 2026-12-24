@@ -1,0 +1,253 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Casoware\CommerceComponents\Modules\RecipientTaxId;
+
+use Casoware\CommerceComponents\Contracts\ModuleInterface;
+use Casoware\CommerceComponents\Settings\Settings;
+
+final class Module implements ModuleInterface {
+	public const ID = 'recipient_tax_id';
+
+	public const FIELD_ID = 'casoware-commerce-components/recipient-tax-id';
+
+	public const DEFAULT_LABEL = 'Recipient Customs / Tax ID (RFC, CPF, PCCC, etc.)';
+
+	public const DEFAULT_MAX_LENGTH = 64;
+
+	/**
+	 * Customs or carriers hold or return ordinary consumer parcels without the identifier.
+	 *
+	 * @var array<int, string>
+	 */
+	public const DEFAULT_REQUIRED_COUNTRIES = array( 'AR', 'BR', 'CL', 'EC', 'ID', 'IL', 'KR', 'MX', 'OM', 'PY', 'SA', 'UY', 'VN' );
+
+	/**
+	 * The identifier is needed only for some parcels or collected later, or the evidence is mixed.
+	 *
+	 * @var array<int, string>
+	 */
+	public const DEFAULT_OPTIONAL_COUNTRIES = array( 'AE', 'AW', 'BH', 'BW', 'CN', 'DO', 'ES', 'IN', 'IQ', 'IT', 'JO', 'KW', 'KZ', 'NA', 'NO', 'PA', 'PE', 'PH', 'PK', 'QA', 'RU', 'TH', 'TR', 'TW', 'ZA' );
+
+	private ?Settings $settings = null;
+
+	public function id(): string {
+		return self::ID;
+	}
+
+	public function name(): string {
+		return __( 'Recipient Customs Tax ID', 'casoware-commerce-components' );
+	}
+
+	public function description(): string {
+		return __( 'Collects one customs or tax identifier at checkout: required for some shipping destinations, optional for others, hidden for the rest.', 'casoware-commerce-components' );
+	}
+
+	public function default_enabled(): bool {
+		return true;
+	}
+
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function settings_fields(): array {
+		return array(
+			'required_countries' => array(
+				'label'       => static fn (): string => __( 'Required destinations', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'The field is shown and must be filled in for these shipping destinations.', 'casoware-commerce-components' ),
+				'type'        => 'country_multi_select',
+				'default'     => self::DEFAULT_REQUIRED_COUNTRIES,
+			),
+			'optional_countries' => array(
+				'label'       => static fn (): string => __( 'Optional destinations', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'The field is shown but may be left empty. A country on both lists is required.', 'casoware-commerce-components' ),
+				'type'        => 'country_multi_select',
+				'exclude'     => 'required_countries',
+				'default'     => self::DEFAULT_OPTIONAL_COUNTRIES,
+			),
+			'label'              => array(
+				'label'       => static fn (): string => __( 'Field label', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'Displayed to customers in the Checkout Order Information block.', 'casoware-commerce-components' ),
+				'type'        => 'text',
+				'default'     => self::DEFAULT_LABEL,
+			),
+			'max_length'         => array(
+				'label'       => static fn (): string => __( 'Maximum length', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'Maximum number of characters accepted for the identifier.', 'casoware-commerce-components' ),
+				'type'        => 'number',
+				'min'         => 1,
+				'max'         => 255,
+				'default'     => self::DEFAULT_MAX_LENGTH,
+			),
+		);
+	}
+
+	public function boot( Settings $settings ): void {
+		$this->settings = $settings;
+
+		add_action( 'woocommerce_init', array( $this, 'register_checkout_field' ), 20 );
+	}
+
+	/**
+	 * Keep historical order values visible even when collection is disabled.
+	 */
+	public function register_order_admin_display( Settings $settings ): void {
+		$this->settings = $settings;
+		add_action( 'woocommerce_admin_order_data_after_shipping_address', array( $this, 'display_order_value' ), 20 );
+	}
+
+	public function register_checkout_field(): void {
+		if ( null === $this->settings || ! function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+			return;
+		}
+
+		$module_settings = $this->settings->module_settings( self::ID );
+
+		// Without destinations the field would never be shown.
+		if ( empty( $module_settings['required_countries'] ) && empty( $module_settings['optional_countries'] ) ) {
+			return;
+		}
+
+		woocommerce_register_additional_checkout_field( $this->registration_args( $this->settings ) );
+	}
+
+	/**
+	 * Build the native WooCommerce registration configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function registration_args( Settings $settings ): array {
+		$module_settings = $settings->module_settings( self::ID );
+		$required        = $module_settings['required_countries'];
+		$optional        = $module_settings['optional_countries'];
+		$label           = $this->setting_label( $module_settings );
+		$max_length      = $this->setting_max_length( $module_settings );
+
+		return array(
+			'id'                => self::FIELD_ID,
+			'label'             => $label,
+			'location'          => 'order',
+			'type'              => 'text',
+			// JSON Schema does not allow an empty list of values.
+			'required'          => array() === $required ? false : self::required_schema( $required ),
+			'hidden'            => self::hidden_schema( array_merge( $required, $optional ) ),
+			'attributes'        => array(
+				'autocomplete' => 'off',
+				'maxLength'    => $max_length,
+			),
+			'validation'        => array(
+				'type'      => 'string',
+				'maxLength' => $max_length,
+			),
+			'sanitize_callback' => 'sanitize_text_field',
+		);
+	}
+
+	/**
+	 * Matches when the shipping country is one of the given countries.
+	 *
+	 * @param array<int, string> $countries
+	 * @return array<string, mixed>
+	 */
+	public static function required_schema( array $countries ): array {
+		return array(
+			'customer' => array(
+				'properties' => array(
+					'shipping_address' => array(
+						'properties' => array(
+							'country' => array(
+								'enum' => array_values( $countries ),
+							),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Matches when the shipping country is none of the given countries.
+	 *
+	 * @param array<int, string> $countries
+	 * @return array<string, mixed>
+	 */
+	public static function hidden_schema( array $countries ): array {
+		return array(
+			'customer' => array(
+				'properties' => array(
+					'shipping_address' => array(
+						'properties' => array(
+							'country' => array(
+								'not' => array(
+									'enum' => array_values( $countries ),
+								),
+							),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	public function display_order_value( \WC_Order $order ): void {
+		if ( ! class_exists( '\Automattic\WooCommerce\Blocks\Package' ) || ! class_exists( '\Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields' ) ) {
+			return;
+		}
+
+		try {
+			$checkout_fields = \Automattic\WooCommerce\Blocks\Package::container()->get(
+				\Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields::class
+			);
+
+			// WooCommerce shows and edits the value itself while the field is registered.
+			if ( $checkout_fields->is_field( self::FIELD_ID ) ) {
+				return;
+			}
+
+			$fields = $checkout_fields->get_all_fields_from_object( $order, 'other', true );
+		} catch ( \Throwable ) {
+			return;
+		}
+
+		$value = is_array( $fields ) ? ( $fields[ self::FIELD_ID ] ?? '' ) : '';
+
+		if ( ! is_scalar( $value ) || '' === trim( (string) $value ) ) {
+			return;
+		}
+
+		$label = $this->setting_label( null === $this->settings ? array() : $this->settings->module_settings( self::ID ) );
+
+		printf(
+			'<p><strong>%s:</strong> %s</p>',
+			esc_html( $label ),
+			esc_html( (string) $value )
+		);
+	}
+
+	/**
+	 * The default is stored in English and translated when shown.
+	 *
+	 * @param array<string, mixed> $settings
+	 */
+	private function setting_label( array $settings ): string {
+		$value = $settings['label'] ?? self::DEFAULT_LABEL;
+
+		$label = is_scalar( $value ) && '' !== trim( (string) $value ) ? (string) $value : self::DEFAULT_LABEL;
+
+		return self::DEFAULT_LABEL === $label ? __( 'Recipient Customs / Tax ID (RFC, CPF, PCCC, etc.)', 'casoware-commerce-components' ) : $label;
+	}
+
+	/**
+	 * @param array<string, mixed> $settings
+	 */
+	private function setting_max_length( array $settings ): int {
+		$value = $settings['max_length'] ?? self::DEFAULT_MAX_LENGTH;
+
+		if ( ! is_int( $value ) && ! is_float( $value ) && ! is_string( $value ) ) {
+			return self::DEFAULT_MAX_LENGTH;
+		}
+
+		return min( 255, max( 1, (int) $value ) );
+	}
+}

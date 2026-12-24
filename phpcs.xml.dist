@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<ruleset name="Casoware Commerce Components">
+	<description>PHP coding standards for Casoware Commerce Components.</description>
+
+	<file>casoware-commerce-components.php</file>
+	<file>src</file>
+	<file>tests</file>
+
+	<exclude-pattern>/vendor/</exclude-pattern>
+
+	<arg name="basepath" value="." />
+	<arg name="colors" />
+	<arg value="sp" />
+	<config name="testVersion" value="8.1-" />
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.Files.FileName" />
+		<exclude name="WordPress.NamingConventions.ValidVariableName" />
+		<exclude name="WordPress.NamingConventions.ValidFunctionName" />
+		<!-- Types are declared in code; comments are written where they add something. -->
+		<exclude name="Squiz.Commenting" />
+		<exclude name="Generic.Commenting.DocComment.MissingShort" />
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames" />
+		<!-- Every empty catch block says why it is empty. -->
+		<exclude name="Generic.CodeAnalysis.EmptyStatement.DetectedCatch" />
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="casoware-commerce-components" />
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="cwcomp" />
+				<element value="Casoware\CommerceComponents" />
+			</property>
+		</properties>
+		<exclude-pattern>/tests/</exclude-pattern>
+	</rule>
+
+	<rule ref="PHPCompatibilityWP" />
+
+	<!-- Tests contain stand-ins for WordPress and WooCommerce functions and classes. -->
+	<rule ref="Generic.Files.OneObjectStructurePerFile">
+		<exclude-pattern>/tests/</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Files.SeparateFunctionsFromOO">
+		<exclude-pattern>/tests/</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/tests/</exclude-pattern>
+	</rule>
+</ruleset>
