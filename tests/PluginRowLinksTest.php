@@ -46,6 +46,21 @@ final class PluginRowLinksTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A separate process, because WC_VERSION cannot be undefined again.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_settings_link_points_under_woocommerce_when_it_is_active(): void {
+		define( 'WC_VERSION', '9.9.0' );
+
+		$this->assertSame(
+			array( 'settings' => '<a href="https://example.com/wp-admin/admin.php?page=casoware-commerce-components">Settings</a>' ),
+			$this->page()->add_action_links( array() )
+		);
+	}
+
 	private function page(): SettingsPage {
 		return new SettingsPage( new ModuleRegistry(), new Settings( array() ) );
 	}
