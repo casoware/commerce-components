@@ -38,7 +38,7 @@ final class GitHubReleaseUpdaterTest extends TestCase {
 				'version'      => '0.0.2',
 				'url'          => 'https://github.com/casoware/commerce-components/releases/tag/v0.0.2',
 				'package'      => 'https://github.com/casoware/commerce-components/releases/download/v0.0.2/casoware-commerce-components.zip',
-				'requires_php' => '8.1',
+				'requires_php' => '8.3',
 			),
 			$update
 		);

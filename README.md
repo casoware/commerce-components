@@ -16,7 +16,7 @@ Five checkout and order components for WooCommerce in one WordPress plugin. Each
 
 Download `casoware-commerce-components.zip` from the [latest release](https://github.com/casoware/commerce-components/releases/latest) and upload it under **Plugins → Add Plugin → Upload Plugin**. Settings are under **WooCommerce → Commerce Components**. Later versions arrive as normal WordPress plugin updates.
 
-Requires WordPress 6.7, WooCommerce 9.9 and PHP 8.1 or newer. Works with the Checkout block, the Store API and High-Performance Order Storage. The classic shortcode checkout is not supported.
+Requires WordPress 6.7, WooCommerce 9.9 and PHP 8.3 or newer. Works with the Checkout block, the Store API and High-Performance Order Storage. The classic shortcode checkout is not supported.
 
 ## Development
 

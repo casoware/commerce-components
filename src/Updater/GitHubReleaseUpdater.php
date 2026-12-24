@@ -48,7 +48,7 @@ final class GitHubReleaseUpdater {
 			'version'      => $release['version'],
 			'url'          => $release['html_url'],
 			'package'      => $release['package'],
-			'requires_php' => '8.1',
+			'requires_php' => '8.3',
 		);
 	}
 
@@ -78,7 +78,7 @@ final class GitHubReleaseUpdater {
 			'homepage'      => self::UPDATE_URI,
 			'url'           => $url,
 			'requires'      => '6.7',
-			'requires_php'  => '8.1',
+			'requires_php'  => '8.3',
 			'download_link' => $package,
 			'external'      => true,
 			'sections'      => array(
