@@ -1,34 +1,11 @@
+INHERIT: docs/assets/casoware/mkdocs.yml
+
 site_name: Casoware Commerce Components
 site_description: Checkout and order components for WooCommerce, with recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check
 site_url: https://casoware.github.io/commerce-components/
 repo_url: https://github.com/casoware/commerce-components
 repo_name: casoware/commerce-components
 edit_uri: ''
-
-theme:
-  name: material
-  font: false
-  icon:
-    logo: material/toolbox-outline
-  palette:
-    - media: '(prefers-color-scheme: light)'
-      scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/weather-night
-        name: Dark mode
-    - media: '(prefers-color-scheme: dark)'
-      scheme: slate
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/weather-sunny
-        name: Light mode
-  features:
-    - content.code.copy
-    - navigation.footer
-    - toc.follow
 
 plugins:
   - search
@@ -48,6 +25,8 @@ validation:
 
 exclude_docs: |
   /ARCHITECTURE.md
+  /assets/casoware/mkdocs.yml
+  /overrides/
   /requirements.txt
   /screenshots/
 
