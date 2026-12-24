@@ -7,7 +7,7 @@ Requires PHP: 8.3
 License: MIT
 License URI: https://opensource.org/license/mit
 Version marker: x-release-please-start-version
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 Version marker: x-release-please-end
 
 Checkout and order components for WooCommerce: recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check.

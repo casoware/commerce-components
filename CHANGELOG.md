@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/casoware/commerce-components/compare/v0.2.0...v0.2.1) (2026-12-24)
+
+
+### Documentation
+
+* adopt the Casoware look for the documentation site ([ed3fa83](https://github.com/casoware/commerce-components/commit/ed3fa837b7754149edbea64a0ead094422450011))
+* keep code names whole in tables and make the copy button visible ([a9df9be](https://github.com/casoware/commerce-components/commit/a9df9be90ef906bf6f4956d1fa16be85c36b064a))
+
 ## [0.2.0](https://github.com/casoware/commerce-components/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
