@@ -40,7 +40,7 @@ Rules are plain text, one per line. Lines starting with `#` are comments.
 | **Checkout message** | The text the shopper sees. Keep it general, so it does not help someone work around the rule |
 | **Email notifications** | Emails you about a blocked attempt. Default on |
 | **Notification recipients** | Who gets that email. Empty means the site's administration email |
-| **Notification cooldown** | Minutes between two emails, 1 to 1440. Default 15. Order notes and logs are written for every attempt |
+| **Notification cooldown** | Minutes between two emails, 1 to 1440. Default 15. The pause starts only after an email was sent, so a failed one is tried again at the next attempt. Order notes and logs are written for every attempt |
 
 ## Known limits
 

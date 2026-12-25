@@ -147,8 +147,18 @@ final class Module implements ModuleInterface {
 			return;
 		}
 
-		$this->record_block( $order, $match, $checkout_data );
-		$this->maybe_notify_store_owners( $order, $match, $checkout_data, $module_settings );
+		// Nothing that fails while recording or reporting the attempt may replace the rejection below.
+		try {
+			$this->record_block( $order, $match, $checkout_data );
+		} catch ( \Throwable ) {
+			// The rejection stands without a record.
+		}
+
+		try {
+			$this->maybe_notify_store_owners( $order, $match, $checkout_data, $module_settings );
+		} catch ( \Throwable ) {
+			// The rejection stands without an email. The cooldown has not started, so the next attempt is reported.
+		}
 
 		// Plain text: the Store API sends it as JSON and the Checkout Block escapes it.
 		throw new RouteException( 'woocommerce_rest_checkout_error', $this->error_message( $module_settings ), 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
@@ -245,10 +255,6 @@ final class Module implements ModuleInterface {
 			? min( 1440, max( 1, (int) $module_settings['notification_cooldown'] ) )
 			: 15;
 
-		if ( function_exists( 'set_transient' ) ) {
-			set_transient( self::NOTIFICATION_TRANSIENT, 1, $cooldown * MINUTE_IN_SECONDS );
-		}
-
 		$details = $this->block_details( $order, $match, $checkout_data );
 		$site    = function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'name' ) : 'WooCommerce';
 		/* translators: %s: site name. */
@@ -277,16 +283,8 @@ final class Module implements ModuleInterface {
 			)
 		);
 
-		try {
-			$sent = wp_mail( $recipients, $subject, $body );
-
-			if ( ! $sent && function_exists( 'delete_transient' ) ) {
-				delete_transient( self::NOTIFICATION_TRANSIENT );
-			}
-		} catch ( \Throwable ) {
-			if ( function_exists( 'delete_transient' ) ) {
-				delete_transient( self::NOTIFICATION_TRANSIENT );
-			}
+		if ( wp_mail( $recipients, $subject, $body ) && function_exists( 'set_transient' ) ) {
+			set_transient( self::NOTIFICATION_TRANSIENT, 1, $cooldown * MINUTE_IN_SECONDS );
 		}
 	}
 

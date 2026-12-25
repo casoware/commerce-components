@@ -120,7 +120,7 @@ Runs on `woocommerce_store_api_checkout_update_order_from_request`, before payme
 
 Rules are literal text, not regular expressions, which keeps matching predictable and cheap. Address and name rules match whole words, so `12 Main St` does not match `312 Main St`. Both orders of the two address lines are checked. Phone numbers with at least eight digits also match on their ending, which covers an optional country code. IP rules compare binary addresses, so any IPv6 spelling matches.
 
-Each blocked attempt adds an order note and a WooCommerce log warning with the source `casoware-commerce-components-blocklist`. Email notifications are throttled by the `cwcomp_blocklist_notice` transient, which is deleted if sending fails. Logging and notification errors do not affect the checkout decision.
+Each blocked attempt adds an order note and a WooCommerce log warning with the source `casoware-commerce-components-blocklist`. Email notifications are throttled by the `cwcomp_blocklist_notice` transient, which is set only after `wp_mail()` succeeds. Recording and notifying each run inside a `try` that catches everything, so an error in either never affects the checkout decision or its message.
 
 ### Shipping Address Characters (`shipping_address_characters`)
 

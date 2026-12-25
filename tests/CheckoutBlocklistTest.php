@@ -222,6 +222,51 @@ final class CheckoutBlocklistTest extends TestCase {
 		$this->assertSame( array(), $GLOBALS['cwcomp_test_mails'] );
 	}
 
+	public function test_a_failing_notification_changes_neither_the_rejection_nor_the_cooldown(): void {
+		$module = new Module();
+		$module->boot(
+			new Settings(
+				array( $module ),
+				array(
+					'modules'  => array( Module::ID => true ),
+					'settings' => array( Module::ID => array( 'blocked_emails' => '@spam.example' ) ),
+				),
+				array()
+			)
+		);
+
+		$request = new \WP_REST_Request( array( 'billing_address' => array( 'email' => 'buyer@spam.example' ) ) );
+		$broken  = new class() extends \WC_Order {
+			public function get_edit_order_url(): string {
+				throw new \TypeError( 'Broken by another plugin.' );
+			}
+		};
+		$reject  = function ( \WC_Order $order ) use ( $module, $request ): void {
+			try {
+				$module->validate_checkout( $order, $request );
+				$this->fail( 'Expected checkout to be rejected.' );
+			} catch ( RouteException $exception ) {
+				$this->assertSame( Module::DEFAULT_ERROR_MESSAGE, $exception->getMessage() );
+			}
+		};
+
+		// Preparing the email fails.
+		$reject( $broken );
+		$this->assertSame( array(), $GLOBALS['cwcomp_test_mails'] );
+		$this->assertSame( array(), $GLOBALS['cwcomp_test_local_transients'] );
+
+		// Sending it fails.
+		$GLOBALS['cwcomp_test_mail_result'] = false;
+		$reject( new \WC_Order() );
+		$this->assertSame( array(), $GLOBALS['cwcomp_test_local_transients'] );
+
+		// The next attempt is reported and starts the cooldown.
+		$GLOBALS['cwcomp_test_mail_result'] = true;
+		$reject( new \WC_Order() );
+		$this->assertCount( 2, $GLOBALS['cwcomp_test_mails'] );
+		$this->assertCount( 1, $GLOBALS['cwcomp_test_local_transients'] );
+	}
+
 	public function test_draft_updates_are_not_checked_or_recorded(): void {
 		$module   = new Module();
 		$settings = new Settings(
