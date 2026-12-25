@@ -12,6 +12,8 @@ final class GitHubReleaseUpdater {
 
 	private const API_URL = 'https://api.github.com/repos/casoware/commerce-components/releases/latest';
 
+	private const README_URL = 'https://raw.githubusercontent.com/casoware/commerce-components/%s/readme.txt';
+
 	private const ASSET_NAME = 'casoware-commerce-components.zip';
 
 	private const PLUGIN_SLUG = 'casoware-commerce-components';
@@ -43,12 +45,14 @@ final class GitHubReleaseUpdater {
 			return false;
 		}
 
-		return array(
-			'slug'         => self::PLUGIN_SLUG,
-			'version'      => $release['version'],
-			'url'          => $release['html_url'],
-			'package'      => $release['package'],
-			'requires_php' => '8.3',
+		return array_merge(
+			array(
+				'slug'    => self::PLUGIN_SLUG,
+				'version' => $release['version'],
+				'url'     => $release['html_url'],
+				'package' => $release['package'],
+			),
+			self::offered_requirements( $release )
 		);
 	}
 
@@ -77,8 +81,6 @@ final class GitHubReleaseUpdater {
 			'author'        => '<a href="https://github.com/casoware">casoware</a>',
 			'homepage'      => self::UPDATE_URI,
 			'url'           => $url,
-			'requires'      => '6.7',
-			'requires_php'  => '8.3',
 			'download_link' => $package,
 			'external'      => true,
 			'sections'      => array(
@@ -86,6 +88,10 @@ final class GitHubReleaseUpdater {
 				'changelog'   => '<p>' . esc_html__( 'See the GitHub Releases page for release notes and downloadable packages.', 'casoware-commerce-components' ) . '</p>',
 			),
 		);
+
+		foreach ( null !== $release ? self::offered_requirements( $release ) : array() as $key => $value ) {
+			$info->$key = $value;
+		}
 
 		if ( null !== $release && '' !== $release['published_at'] ) {
 			$info->last_updated = $release['published_at'];
@@ -124,23 +130,7 @@ final class GitHubReleaseUpdater {
 			return null;
 		}
 
-		$response = wp_remote_get(
-			self::API_URL,
-			array(
-				'timeout' => 8,
-				'headers' => array(
-					'Accept'     => 'application/vnd.github+json',
-					'User-Agent' => 'Casoware-Commerce-Components/' . CWCOMP_VERSION,
-				),
-			)
-		);
-
-		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			set_site_transient( self::CACHE_KEY, 'unavailable', 15 * MINUTE_IN_SECONDS );
-			return null;
-		}
-
-		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		$data = json_decode( self::fetch( self::API_URL, 'application/vnd.github+json' ), true );
 
 		if ( ! is_array( $data ) || empty( $data['tag_name'] ) || empty( $data['html_url'] ) || empty( $data['assets'] ) || ! is_array( $data['assets'] ) ) {
 			set_site_transient( self::CACHE_KEY, 'unavailable', 15 * MINUTE_IN_SECONDS );
@@ -172,15 +162,98 @@ final class GitHubReleaseUpdater {
 			return null;
 		}
 
-		$release = array(
-			'version'      => $version,
-			'package'      => $package,
-			'html_url'     => esc_url_raw( (string) $data['html_url'] ),
-			'published_at' => sanitize_text_field( (string) ( $data['published_at'] ?? '' ) ),
+		$requirements = self::release_requirements( (string) $data['tag_name'], $version );
+		$release      = array_merge(
+			array(
+				'version'      => $version,
+				'package'      => $package,
+				'html_url'     => esc_url_raw( (string) $data['html_url'] ),
+				'published_at' => sanitize_text_field( (string) ( $data['published_at'] ?? '' ) ),
+			),
+			$requirements
 		);
 
-		set_site_transient( self::CACHE_KEY, $release, HOUR_IN_SECONDS );
+		set_site_transient( self::CACHE_KEY, $release, array() === $requirements ? 15 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS );
 
 		return $release;
+	}
+
+	/**
+	 * Read what the release itself requires, from the readme.txt at its tag.
+	 *
+	 * The installed copy knows only its own requirements. If the file cannot be read or belongs to
+	 * another version, nothing is claimed; WordPress still checks the plugin header in the downloaded
+	 * package before it replaces the installed copy.
+	 *
+	 * @return array<string, string> Any of requires, requires_php and tested.
+	 */
+	private static function release_requirements( string $tag, string $version ): array {
+		$readme  = self::fetch( sprintf( self::README_URL, rawurlencode( $tag ) ), 'text/plain' );
+		$headers = array();
+
+		foreach (
+			array(
+				'stable'       => 'Stable tag',
+				'requires'     => 'Requires at least',
+				'requires_php' => 'Requires PHP',
+				'tested'       => 'Tested up to',
+			) as $key => $name
+		) {
+			if ( preg_match( '/^' . $name . ':[ \t]*(\d+(?:\.\d+){1,2})\s*$/m', $readme, $match ) ) {
+				$headers[ $key ] = $match[1];
+			}
+		}
+
+		if ( ( $headers['stable'] ?? '' ) !== $version ) {
+			return array();
+		}
+
+		unset( $headers['stable'] );
+
+		return $headers;
+	}
+
+	/**
+	 * @param array<string, string> $release
+	 * @return array<string, string>
+	 */
+	private static function offered_requirements( array $release ): array {
+		$requirements = array_intersect_key(
+			$release,
+			array(
+				'requires'     => '',
+				'requires_php' => '',
+				'tested'       => '',
+			)
+		);
+
+		// "Tested up to: 7.2" covers 7.2.1, but WordPress compares the full version numbers.
+		$wordpress = (string) get_bloginfo( 'version' );
+
+		if ( isset( $requirements['tested'] ) && str_starts_with( $wordpress, $requirements['tested'] . '.' ) ) {
+			$requirements['tested'] = $wordpress;
+		}
+
+		return $requirements;
+	}
+
+	/**
+	 * @return string The response body, or an empty string if the request failed.
+	 */
+	private static function fetch( string $url, string $accept ): string {
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout' => 8,
+				'headers' => array(
+					'Accept'     => $accept,
+					'User-Agent' => 'Casoware-Commerce-Components/' . CWCOMP_VERSION,
+				),
+			)
+		);
+
+		return is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response )
+			? ''
+			: wp_remote_retrieve_body( $response );
 	}
 }

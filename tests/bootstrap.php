@@ -548,7 +548,7 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
 			'args' => $args,
 		);
 
-		return $GLOBALS['cwcomp_test_http_response'];
+		return $GLOBALS['cwcomp_test_http_responses'][ $url ] ?? $GLOBALS['cwcomp_test_http_response'];
 	}
 }
 
@@ -581,6 +581,7 @@ $GLOBALS['cwcomp_test_filters']                     = array();
 $GLOBALS['cwcomp_test_transients']                  = array();
 $GLOBALS['cwcomp_test_transient_expirations']       = array();
 $GLOBALS['cwcomp_test_http_response']               = array();
+$GLOBALS['cwcomp_test_http_responses']              = array();
 $GLOBALS['cwcomp_test_last_http_request']           = array();
 $GLOBALS['cwcomp_test_registered_fields']           = array();
 $GLOBALS['cwcomp_test_users']                       = array();
