@@ -14,6 +14,7 @@ final class RecipientTaxIdTest extends TestCase {
 
 	protected function setUp(): void {
 		$GLOBALS['cwcomp_test_actions']           = array();
+		$GLOBALS['cwcomp_test_filters']           = array();
 		$GLOBALS['cwcomp_test_registered_fields'] = array();
 	}
 
@@ -169,6 +170,47 @@ final class RecipientTaxIdTest extends TestCase {
 		ob_start();
 		$module->display_order_value( new \WC_Order() );
 		$this->assertSame( '', ob_get_clean() );
+	}
+
+	public function test_only_customer_output_masks_the_value(): void {
+		$filter = 'woocommerce_order_get__wc_other/' . Module::FIELD_ID;
+		$block  = 'woocommerce/order-confirmation-additional-fields';
+		$module = new Module();
+		$module->boot( $this->settings() );
+
+		$read = static fn (): string => $GLOBALS['cwcomp_test_filters'][ $filter ][0]['callback']( 'XAXX010101000' );
+
+		// Runs the callbacks registered for a hook in priority order and reads the value in the middle, as WooCommerce does.
+		$read_during = static function ( array $callbacks, array $args ) use ( $read ): string {
+			usort( $callbacks, static fn ( array $a, array $b ): int => $a['priority'] <=> $b['priority'] );
+			$callbacks[0]['callback']( ...array_slice( $args, 0, $callbacks[0]['accepted_args'] ) );
+			$value = $read();
+			$callbacks[1]['callback']( ...array_slice( $args, 0, $callbacks[1]['accepted_args'] ) );
+
+			return $value;
+		};
+		$email       = $GLOBALS['cwcomp_test_actions']['woocommerce_email_customer_details'];
+		$details     = $GLOBALS['cwcomp_test_actions']['woocommerce_order_details_after_customer_details'];
+
+		$this->assertSame( 'XAXX010101000', $read(), 'order screen, REST API and other readers' );
+		$this->assertSame( 'XAXX010101000', $read_during( $email, array( new \WC_Order(), true ) ), 'email to the store' );
+		$this->assertSame( '****1000', $read_during( $email, array( new \WC_Order(), false ) ), 'email to the customer' );
+		$this->assertSame( 'XAXX010101000', $read(), 'after an email' );
+		$this->assertSame( '****1000', $read_during( $details, array( new \WC_Order() ) ), 'order details' );
+		$this->assertSame( 'XAXX010101000', $read(), 'after the order details' );
+
+		$module->start_block_output( null, array( 'blockName' => 'core/paragraph' ) );
+		$this->assertSame( 'XAXX010101000', $read(), 'another block' );
+		$module->start_block_output( null, array( 'blockName' => $block ) );
+		$this->assertSame( '****1000', $read(), 'order confirmation block' );
+		$this->assertSame( '****23', $module->mask_for_customer( '0123' ), 'half of a short value stays hidden' );
+		$this->assertSame( '****', $module->mask_for_customer( '7' ) );
+		$GLOBALS['cwcomp_test_filters'][ 'render_block_' . $block ][0]['callback']( '' );
+		$this->assertSame( 'XAXX010101000', $read(), 'after the order confirmation block' );
+
+		$GLOBALS['cwcomp_test_filters'] = array();
+		( new Module() )->boot( $this->settings( array( 'show_full_value' => true ) ) );
+		$this->assertSame( array(), $GLOBALS['cwcomp_test_filters'], 'full value allowed by the setting' );
 	}
 
 	/**

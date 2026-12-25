@@ -24,7 +24,14 @@ WooCommerce checks the field in the browser and again on the server, so an order
 
 ## Where the number ends up
 
-It is stored once on the order and shown on the order screen in wp-admin, in the order confirmation and in order emails. It stays visible on the order screen if you later turn the module off.
+It is stored once on the order. The number can be a passport number, so only the store sees all of it:
+
+| Where | What is shown |
+|---|---|
+| Order screen in wp-admin, order emails to the store, WooCommerce REST API for users who may read orders | The full number |
+| Order received page, **My account → Orders**, order emails to the customer | `****` and the last characters, four at most |
+
+Turn on **Show the full tax ID to the customer** to show the whole number everywhere. The setting changes only what is displayed, never the stored number, and applies to earlier orders too. The number stays visible on the order screen if you later turn the module off.
 
 ![Order details in wp-admin with the tax ID under the shipping address](images/tax-id-order.png)
 
@@ -41,6 +48,7 @@ The plugin does not send the number to a carrier. Copy it into the recipient tax
 | **Optional destinations** | Countries where the field is shown but may be left empty. Default: Aruba, Bahrain, Botswana, China, Dominican Republic, India, Iraq, Italy, Jordan, Kazakhstan, Kuwait, Namibia, Norway, Pakistan, Panama, Peru, Philippines, Qatar, Russia, South Africa, Spain, Taiwan, Thailand, Türkiye, United Arab Emirates |
 | **Field label** | The text on the field. Name the identifiers your customers know |
 | **Maximum length** | Longest accepted value, 1 to 255 characters. Default 64 |
+| **Show the full tax ID to the customer** | Shows the whole number on the customer's order pages and in the customer's emails. Default off: only the last characters are shown |
 
 To change a country list, hold ++ctrl++ (++cmd++ on a Mac) and click countries. A click without the key replaces the whole selection. The line under the list shows what is saved.
 

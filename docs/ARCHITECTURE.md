@@ -94,6 +94,7 @@ Registers the Additional Checkout Field `casoware-commerce-components/recipient-
 - WooCommerce evaluates them in the browser and on the server, so the module adds no validation of its own beyond a maximum length.
 - `maxLength` is camelCase because WooCommerce maps input attributes to React properties.
 - WooCommerce stores the value. The module reads it through the `CheckoutFields` service and does not duplicate it.
+- WooCommerce prints the value for the customer in three places: the `woocommerce_email_customer_details` action of emails not sent to the store, the `woocommerce_order_details_after_customer_details` action, and the `woocommerce/order-confirmation-additional-fields` block. It offers no filter for the displayed value, so the module masks the order meta read (`woocommerce_order_get_...`) only while one of these three runs, unless `show_full_value` is on. All other readers, including `get_meta_data()` and the REST API, get the stored value. The checkout itself is not masked: a masked value there would be saved with the order.
 
 WooCommerce shows the value on the order admin screen while the field is registered. `Plugin` also registers a read-only display on `woocommerce_admin_order_data_after_shipping_address`, regardless of the module's state. It prints the stored value only when the field is not registered, so older orders keep showing it after the module is disabled.
 

@@ -30,7 +30,14 @@ final class Module implements ModuleInterface {
 	 */
 	public const DEFAULT_OPTIONAL_COUNTRIES = array( 'AE', 'AW', 'BH', 'BW', 'CN', 'DO', 'ES', 'IN', 'IQ', 'IT', 'JO', 'KW', 'KZ', 'NA', 'NO', 'PA', 'PE', 'PH', 'PK', 'QA', 'RU', 'TH', 'TR', 'TW', 'ZA' );
 
+	private const ORDER_CONFIRMATION_BLOCK = 'woocommerce/order-confirmation-additional-fields';
+
 	private ?Settings $settings = null;
+
+	/**
+	 * Whether WooCommerce is printing order fields for the customer at this moment.
+	 */
+	private bool $customer_output = false;
 
 	public function id(): string {
 		return self::ID;
@@ -80,6 +87,12 @@ final class Module implements ModuleInterface {
 				'max'         => 255,
 				'default'     => self::DEFAULT_MAX_LENGTH,
 			),
+			'show_full_value'    => array(
+				'label'       => static fn (): string => __( 'Show the full tax ID to the customer', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'When off, order pages and emails for the customer show only the last characters. The order screen and emails to the store always show the full value.', 'casoware-commerce-components' ),
+				'type'        => 'checkbox',
+				'default'     => false,
+			),
 		);
 	}
 
@@ -87,6 +100,76 @@ final class Module implements ModuleInterface {
 		$this->settings = $settings;
 
 		add_action( 'woocommerce_init', array( $this, 'register_checkout_field' ), 20 );
+
+		if ( empty( $settings->module_settings( self::ID )['show_full_value'] ) ) {
+			$this->register_customer_mask();
+		}
+	}
+
+	/**
+	 * WooCommerce has no filter for the displayed value of an additional field. The value is therefore
+	 * masked where WooCommerce reads it from the order, but only while one of the three places that show
+	 * it to the customer is being printed. Every other reader, such as the order screen, emails to the
+	 * store, the REST API and shipping software, gets the stored value.
+	 */
+	private function register_customer_mask(): void {
+		add_filter( 'woocommerce_order_get__wc_other/' . self::FIELD_ID, array( $this, 'mask_for_customer' ) );
+
+		// Order emails.
+		add_action( 'woocommerce_email_customer_details', array( $this, 'start_email_output' ), PHP_INT_MIN, 2 );
+		add_action( 'woocommerce_email_customer_details', array( $this, 'end_customer_output' ), PHP_INT_MAX, 0 );
+
+		// Order details on My Account and on the order received page without blocks.
+		add_action( 'woocommerce_order_details_after_customer_details', array( $this, 'start_customer_output' ), PHP_INT_MIN, 0 );
+		add_action( 'woocommerce_order_details_after_customer_details', array( $this, 'end_customer_output' ), PHP_INT_MAX, 0 );
+
+		// Order Confirmation block.
+		add_filter( 'pre_render_block', array( $this, 'start_block_output' ), PHP_INT_MAX, 2 );
+		add_filter( 'render_block_' . self::ORDER_CONFIRMATION_BLOCK, array( $this, 'end_block_output' ), PHP_INT_MIN );
+	}
+
+	public function start_customer_output(): void {
+		$this->customer_output = true;
+	}
+
+	public function end_customer_output(): void {
+		$this->customer_output = false;
+	}
+
+	public function start_email_output( mixed $order, mixed $sent_to_admin = false ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed
+		$this->customer_output = ! $sent_to_admin;
+	}
+
+	/**
+	 * @param mixed $content Null unless another plugin already supplied the block's content.
+	 * @param mixed $block   Parsed block.
+	 */
+	public function start_block_output( mixed $content, mixed $block ): mixed {
+		if ( null === $content && is_array( $block ) && self::ORDER_CONFIRMATION_BLOCK === ( $block['blockName'] ?? '' ) ) {
+			$this->customer_output = true;
+		}
+
+		return $content;
+	}
+
+	public function end_block_output( mixed $content ): mixed {
+		$this->customer_output = false;
+
+		return $content;
+	}
+
+	/**
+	 * Keep the last characters, at most four and never more than half of the value.
+	 */
+	public function mask_for_customer( mixed $value ): mixed {
+		if ( ! $this->customer_output || ! is_scalar( $value ) || '' === (string) $value ) {
+			return $value;
+		}
+
+		$value  = (string) $value;
+		$length = mb_strlen( $value, 'UTF-8' );
+
+		return '****' . mb_substr( $value, $length - min( 4, intdiv( $length, 2 ) ), null, 'UTF-8' );
 	}
 
 	/**
