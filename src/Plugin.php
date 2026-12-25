@@ -7,7 +7,6 @@ namespace Casoware\CommerceComponents;
 use Casoware\CommerceComponents\Admin\SettingsPage;
 use Casoware\CommerceComponents\Modules\CheckoutBlocklist\Module as CheckoutBlocklistModule;
 use Casoware\CommerceComponents\Modules\DummyShippingPostcode\Module as DummyShippingPostcodeModule;
-use Casoware\CommerceComponents\Modules\GuestOrderLinking\Module as GuestOrderLinkingModule;
 use Casoware\CommerceComponents\Modules\RecipientTaxId\Module as RecipientTaxIdModule;
 use Casoware\CommerceComponents\Modules\ShippingAddressCharacters\Module as ShippingAddressCharactersModule;
 use Casoware\CommerceComponents\Settings\Settings;
@@ -29,7 +28,6 @@ final class Plugin {
 		$this->plugin_file = $plugin_file;
 		$this->registry    = new ModuleRegistry();
 		$this->registry->register( new RecipientTaxIdModule() );
-		$this->registry->register( new GuestOrderLinkingModule() );
 		$this->registry->register( new DummyShippingPostcodeModule() );
 		$this->registry->register( new CheckoutBlocklistModule() );
 		$this->registry->register( new ShippingAddressCharactersModule() );

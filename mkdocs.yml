@@ -1,7 +1,7 @@
 INHERIT: docs/assets/casoware/mkdocs.yml
 
 site_name: Casoware Commerce Components
-site_description: Checkout and order components for WooCommerce, with recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check
+site_description: Checkout and order components for WooCommerce, with recipient tax ID, placeholder postcode, blocklist, address character check
 site_url: https://casoware.github.io/commerce-components/
 repo_url: https://github.com/casoware/commerce-components
 repo_name: casoware/commerce-components
@@ -36,7 +36,6 @@ nav:
   - Modules:
       - Recipient Customs Tax ID: tax-id.md
       - Recipient Tax ID by country: tax-id-countries.md
-      - Guest Order Linking: guest-order-linking.md
       - Dummy Shipping Postcode: dummy-shipping-postcode.md
       - Normalized Checkout Blocklist: checkout-blocklist.md
       - Shipping Address Characters: shipping-address-characters.md

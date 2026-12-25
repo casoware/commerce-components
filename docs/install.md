@@ -19,6 +19,10 @@ The plugin checks its GitHub releases through WordPress's own update system. A n
 
 You can also upload a newer zip the way you installed the first one and choose **Replace current with uploaded**. Settings and order data are kept.
 
+### Changes in 0.3.0
+
+The Guest Order Linking module is gone, because it matched accounts by an email address nobody had verified. WooCommerce 11.0 and later links past guest orders itself after the customer confirms the account's email address: see [Customer email confirmation and guest order linking](https://woocommerce.com/document/the-my-account-page/customer-email-confirmation/) in the WooCommerce documentation. Orders the module already linked stay linked.
+
 ## Remove
 
 Deactivating the plugin stops every module. Deleting it leaves the settings and the tax IDs stored on orders in the database, so a later reinstall picks up where you left off.

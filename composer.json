@@ -1,6 +1,6 @@
 {
     "name": "casoware/commerce-components",
-    "description": "Checkout and order components for WooCommerce: recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check.",
+    "description": "Checkout and order components for WooCommerce: recipient tax ID, placeholder postcode, blocklist, address character check.",
     "type": "wordpress-plugin",
     "license": "MIT",
     "require": {

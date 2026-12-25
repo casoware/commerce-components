@@ -1,11 +1,10 @@
 # Casoware Commerce Components
 
-Five checkout and order components for WooCommerce in one WordPress plugin. Each is switched on and configured separately, and one that is off changes nothing.
+Four checkout and order components for WooCommerce in one WordPress plugin. Each is switched on and configured separately, and one that is off changes nothing.
 
 | Module | What it does | Default |
 |---|---|---|
 | [Recipient Customs Tax ID](https://casoware.github.io/commerce-components/tax-id/) | Collects a customs or tax identifier at checkout: required for some destinations, optional for others | On |
-| [Guest Order Linking](https://casoware.github.io/commerce-components/guest-order-linking/) | Attaches a new guest order to the account matching its billing email | Off |
 | [Dummy Shipping Postcode](https://casoware.github.io/commerce-components/dummy-shipping-postcode/) | Uses a fallback postcode for shipping-rate lookups to configured countries | Off |
 | [Normalized Checkout Blocklist](https://casoware.github.io/commerce-components/checkout-blocklist/) | Rejects orders that match email, address, phone, name or IP rules | Off |
 | [Shipping Address Characters](https://casoware.github.io/commerce-components/shipping-address-characters/) | Rejects shipping addresses with characters that carrier labels cannot print | Off |

@@ -84,7 +84,7 @@ final class GitHubReleaseUpdater {
 			'download_link' => $package,
 			'external'      => true,
 			'sections'      => array(
-				'description' => '<p>' . esc_html__( 'Checkout and order components for WooCommerce: recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check.', 'casoware-commerce-components' ) . '</p>',
+				'description' => '<p>' . esc_html__( 'Checkout and order components for WooCommerce: recipient tax ID, placeholder postcode, blocklist, address character check.', 'casoware-commerce-components' ) . '</p>',
 				'changelog'   => '<p>' . esc_html__( 'See the GitHub Releases page for release notes and downloadable packages.', 'casoware-commerce-components' ) . '</p>',
 			),
 		);

@@ -42,14 +42,12 @@ array(
 	'version'  => 1,
 	'modules'  => array(
 		'recipient_tax_id'            => true,
-		'guest_order_linking'         => false,
 		'dummy_shipping_postcode'     => false,
 		'checkout_blocklist'          => false,
 		'shipping_address_characters' => false,
 	),
 	'settings' => array(
 		'recipient_tax_id'            => array( /* values keyed by field */ ),
-		'guest_order_linking'         => array(),
 		'dummy_shipping_postcode'     => array( /* ... */ ),
 		'checkout_blocklist'          => array( /* ... */ ),
 		'shipping_address_characters' => array( /* ... */ ),
@@ -57,7 +55,7 @@ array(
 )
 ```
 
-Defaults live in each module's `settings_fields()`. `Settings` merges stored values over them on read and passes reads and writes through the same normalization, so unknown modules and keys are dropped and a key missing from older stored settings gets its default.
+Defaults live in each module's `settings_fields()`. `Settings` merges stored values over them on read and passes reads and writes through the same normalization, so unknown modules and keys, including those of a removed module, are ignored on read and dropped at the next save, and a key missing from older stored settings gets its default.
 
 | Field type | Sanitizing |
 |---|---|
@@ -97,14 +95,6 @@ Registers the Additional Checkout Field `casoware-commerce-components/recipient-
 - WooCommerce prints the value for the customer in three places: the `woocommerce_email_customer_details` action of emails not sent to the store, the `woocommerce_order_details_after_customer_details` action, and the `woocommerce/order-confirmation-additional-fields` block. It offers no filter for the displayed value, so the module masks the order meta read (`woocommerce_order_get_...`) only while one of these three runs, unless `show_full_value` is on. All other readers, including `get_meta_data()` and the REST API, get the stored value. The checkout itself is not masked: a masked value there would be saved with the order.
 
 WooCommerce shows the value on the order admin screen while the field is registered. `Plugin` also registers a read-only display on `woocommerce_admin_order_data_after_shipping_address`, regardless of the module's state. It prints the stored value only when the field is not registered, so older orders keep showing it after the module is disabled.
-
-### Guest Order Linking (`guest_order_linking`)
-
-Runs on `woocommerce_store_api_checkout_order_processed` and `woocommerce_checkout_order_processed`. For a guest order it collects the accounts whose `user_email` or `billing_email` user meta equals the billing email. If exactly one account is found, it sets the customer ID through the `WC_Order` API.
-
-The module handles only the order being placed. It does not hook account creation or email changes. WooCommerce 11.0 and later links earlier guest orders itself after the customer verifies the account's email address.
-
-`billing_email` meta is not verified by WooCommerce. An account that saved another person's address there receives that person's later guest orders as long as no other account uses the address.
 
 ### Dummy Shipping Postcode (`dummy_shipping_postcode`)
 

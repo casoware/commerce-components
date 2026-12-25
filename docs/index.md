@@ -1,11 +1,10 @@
 # Casoware Commerce Components
 
-Casoware Commerce Components is one WordPress plugin with five checkout and order components for WooCommerce. Each is a module with its own switch and settings. A module that is off changes nothing in checkout, orders or shipping.
+Casoware Commerce Components is one WordPress plugin with four checkout and order components for WooCommerce. Each is a module with its own switch and settings. A module that is off changes nothing in checkout, orders or shipping.
 
 | Module | What it does | Default |
 |---|---|---|
 | [Recipient Customs Tax ID](tax-id.md) | Collects a customs or tax identifier at checkout: required for some destinations, optional for others, hidden for the rest | On |
-| [Guest Order Linking](guest-order-linking.md) | Attaches a new guest order to the one account that matches its billing email | Off |
 | [Dummy Shipping Postcode](dummy-shipping-postcode.md) | Uses a fallback postcode when asking shipping methods for rates to configured countries | Off |
 | [Normalized Checkout Blocklist](checkout-blocklist.md) | Rejects orders that match email, address, phone, name or IP rules | Off |
 | [Shipping Address Characters](shipping-address-characters.md) | Rejects shipping addresses with characters that carrier labels cannot print | Off |

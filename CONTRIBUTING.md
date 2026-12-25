@@ -68,7 +68,7 @@ Existing sites store or depend on these:
 |---|---|
 | Slug, plugin folder, main file and text domain | `casoware-commerce-components` |
 | Option | `cwcomp_settings`, including its keys |
-| Module IDs | `recipient_tax_id`, `guest_order_linking`, `dummy_shipping_postcode`, `checkout_blocklist`, `shipping_address_characters` |
+| Module IDs | `recipient_tax_id`, `dummy_shipping_postcode`, `checkout_blocklist`, `shipping_address_characters`. `guest_order_linking` belonged to a removed module; do not use it again |
 | Checkout field | `casoware-commerce-components/recipient-tax-id` |
 | Release asset | `casoware-commerce-components.zip` |
 | Release tag | `v1.2.3`. The updater reads the requirements of a release from `readme.txt` at its tag |

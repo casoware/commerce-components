@@ -10,14 +10,13 @@ Version marker: x-release-please-start-version
 Stable tag: 0.2.0
 Version marker: x-release-please-end
 
-Checkout and order components for WooCommerce: recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check.
+Checkout and order components for WooCommerce: recipient tax ID, placeholder postcode, blocklist, address character check.
 
 == Description ==
 
-Casoware Commerce Components contains five modules, each enabled and configured separately under WooCommerce > Commerce Components:
+Casoware Commerce Components contains four modules, each enabled and configured separately under WooCommerce > Commerce Components:
 
 * Recipient Customs Tax ID: collects a customs or tax identifier, required for some shipping destinations and optional for others. Enabled by default.
-* Guest Order Linking: links a new guest order to the single account matching its billing email.
 * Dummy Shipping Postcode: uses a fallback postcode for shipping-rate lookups to configured countries.
 * Normalized Checkout Blocklist: rejects orders that match email, address, phone, name or IP rules.
 * Shipping Address Characters: rejects shipping addresses with characters that carrier labels cannot print, and tells the shopper which fields to retype.

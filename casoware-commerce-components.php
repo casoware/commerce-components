@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Casoware Commerce Components
- * Description:       Checkout and order components for WooCommerce: recipient tax ID, guest order linking, placeholder postcode, blocklist, address character check.
+ * Description:       Checkout and order components for WooCommerce: recipient tax ID, placeholder postcode, blocklist, address character check.
  * x-release-please-start-version
  * Version:           0.2.0
  * x-release-please-end

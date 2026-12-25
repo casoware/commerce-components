@@ -10,37 +10,6 @@ require_once __DIR__ . '/Stubs/RouteException.php';
 
 \Casoware\CommerceComponents\Autoloader::register();
 
-if ( ! class_exists( 'WP_User' ) ) {
-	class WP_User {
-		public int $ID;
-
-		public string $user_email;
-
-		public function __construct( int $id, string $user_email = '' ) {
-			$this->ID         = $id;
-			$this->user_email = $user_email;
-		}
-	}
-}
-
-if ( ! class_exists( 'WP_User_Query' ) ) {
-	class WP_User_Query {
-		/**
-		 * @param array<string, mixed> $args
-		 */
-		public function __construct( array $args ) {
-			$GLOBALS['cwcomp_test_user_query_args'] = $args;
-		}
-
-		/**
-		 * @return array<int, int>
-		 */
-		public function get_results(): array {
-			return $GLOBALS['cwcomp_test_user_query_results'] ?? array();
-		}
-	}
-}
-
 if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
 		/**
@@ -89,13 +58,7 @@ if ( ! class_exists( 'WC_Order' ) ) {
 	class WC_Order {
 		public int $id = 1;
 
-		public string $type = 'shop_order';
-
-		public int $customer_id = 0;
-
 		public string $billing_email = '';
-
-		public int $save_count = 0;
 
 		/**
 		 * @var array<string, string>
@@ -114,14 +77,6 @@ if ( ! class_exists( 'WC_Order' ) ) {
 
 		public function get_id(): int {
 			return $this->id;
-		}
-
-		public function get_type(): string {
-			return $this->type;
-		}
-
-		public function get_customer_id(): int {
-			return $this->customer_id;
 		}
 
 		public function get_billing_email(): string {
@@ -198,14 +153,6 @@ if ( ! class_exists( 'WC_Order' ) ) {
 
 		public function get_shipping_phone(): string {
 			return $this->shipping_address['phone'] ?? '';
-		}
-
-		public function set_customer_id( int $customer_id ): void {
-			$this->customer_id = $customer_id;
-		}
-
-		public function save(): void {
-			++$this->save_count;
 		}
 
 		public function add_order_note( string $note ): int {
@@ -379,41 +326,6 @@ if ( ! function_exists( 'is_email' ) ) {
 	}
 }
 
-if ( ! function_exists( 'absint' ) ) {
-	function absint( mixed $value ): int {
-		return abs( (int) $value );
-	}
-}
-
-if ( ! function_exists( 'get_user_by' ) ) {
-	function get_user_by( string $field, mixed $value ): WP_User|false {
-		return $GLOBALS['cwcomp_test_users'][ $field ][ (string) $value ] ?? false;
-	}
-}
-
-if ( ! function_exists( 'get_user_meta' ) ) {
-	function get_user_meta( int $user_id, string $key, bool $single = false ): mixed { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
-		return $GLOBALS['cwcomp_test_user_meta'][ $user_id ][ $key ] ?? '';
-	}
-}
-
-if ( ! function_exists( 'wc_get_orders' ) ) {
-	/**
-	 * @param array<string, mixed> $args
-	 * @return array<int, int>
-	 */
-	function wc_get_orders( array $args ): array {
-		$GLOBALS['cwcomp_test_order_query_args'][] = $args;
-		return $GLOBALS['cwcomp_test_order_query_results'] ?? array();
-	}
-}
-
-if ( ! function_exists( 'wc_get_order' ) ) {
-	function wc_get_order( mixed $order_id ): WC_Order|false {
-		return $GLOBALS['cwcomp_test_orders'][ (int) $order_id ] ?? false;
-	}
-}
-
 if ( ! function_exists( 'WC' ) ) {
 	function WC(): object {
 		return new class() {
@@ -584,13 +496,6 @@ $GLOBALS['cwcomp_test_http_response']               = array();
 $GLOBALS['cwcomp_test_http_responses']              = array();
 $GLOBALS['cwcomp_test_last_http_request']           = array();
 $GLOBALS['cwcomp_test_registered_fields']           = array();
-$GLOBALS['cwcomp_test_users']                       = array();
-$GLOBALS['cwcomp_test_user_meta']                   = array();
-$GLOBALS['cwcomp_test_user_query_args']             = array();
-$GLOBALS['cwcomp_test_user_query_results']          = array();
-$GLOBALS['cwcomp_test_orders']                      = array();
-$GLOBALS['cwcomp_test_order_query_args']            = array();
-$GLOBALS['cwcomp_test_order_query_results']         = array();
 $GLOBALS['cwcomp_test_ip_address']                  = '';
 $GLOBALS['cwcomp_test_options']                     = array( 'admin_email' => 'owner@example.com' );
 $GLOBALS['cwcomp_test_local_transients']            = array();

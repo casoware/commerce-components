@@ -32,6 +32,4 @@ wc shipping_zone_method create 0 --method_id=flat_rate --settings='{"cost":"12.0
 wc product create --name='Ceramic Mug' --slug=ceramic-mug --regular_price=18
 wc product create --name='Linen Tea Towel' --slug=linen-tea-towel --regular_price=14
 
-wc customer create --email=alex@example.com --username=alex --password=demo --first_name=Alex --last_name=Example
-
 wp plugin is-active casoware-commerce-components

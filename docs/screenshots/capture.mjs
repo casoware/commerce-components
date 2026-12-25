@@ -55,7 +55,7 @@ const enable = (id) => admin.check(`input[type="checkbox"][name="cwcomp_settings
 const setting = (id, key) => admin.locator(`[name="cwcomp_settings[settings][${id}][${key}]"]`).last();
 
 await openSettings();
-for (const id of ['guest_order_linking', 'dummy_shipping_postcode', 'checkout_blocklist', 'shipping_address_characters']) {
+for (const id of ['dummy_shipping_postcode', 'checkout_blocklist', 'shipping_address_characters']) {
 	await enable(id);
 }
 await setting('checkout_blocklist', 'blocked_emails').fill('# Repeated chargebacks\nblocked@example.com\n@blocked.example');
@@ -63,7 +63,6 @@ await setting('checkout_blocklist', 'blocked_addresses').fill('742 Invented Stre
 await saveSettings();
 await shoot(admin, 'settings-page', [admin.locator('#toplevel_page_woocommerce'), admin.locator('.wrap h1'), module('Recipient Customs Tax ID')], 0);
 await shoot(admin, 'settings-tax-id', [module('Recipient Customs Tax ID')]);
-await shoot(admin, 'settings-guest-order-linking', [module('Guest Order Linking')]);
 await shoot(admin, 'settings-dummy-postcode', [module('Dummy Shipping Postcode')]);
 await shoot(admin, 'settings-blocklist', [module('Normalized Checkout Blocklist')]);
 await shoot(admin, 'settings-address-characters', [module('Shipping Address Characters')]);
@@ -115,12 +114,6 @@ await shoot(admin, 'tax-id-order', [admin.locator('#order_data')], 0);
 // Optional destination.
 shop = await checkout({ country: 'NO', street: 'Eksempelveien 20', city: 'Oslo', postcode: '0150' });
 await shoot(shop, 'tax-id-optional', [step(shop, taxId)]);
-
-// Guest order for the address of an existing account.
-shop = await checkout(us);
-await placeOrder(shop);
-await openOrder(await orderPlaced(shop));
-await shoot(admin, 'guest-order-linked', [admin.locator('#order_data')], 0);
 
 // Blocked email.
 shop = await checkout({ ...us, email: 'blocked@example.com' });
