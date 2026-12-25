@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.3.0](https://github.com/casoware/commerce-components/compare/v0.2.0...v0.3.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* The Guest Order Linking module is gone. New guest orders are no longer attached to an account when they are placed. WooCommerce 11.0 and later links past guest orders after the customer confirms the account's email address. Orders that are already linked stay linked.
+
+### Features
+
+* remove the guest order linking module ([aa662de](https://github.com/casoware/commerce-components/commit/aa662de21e0cfe72917df9f11d4839952e3545f0))
+
+
+### Bug Fixes
+
+* ask for the tax ID only when the order is shipped ([681f339](https://github.com/casoware/commerce-components/commit/681f339b322c7f7b741d2dc449cb36aa837fc51e))
+* keep blocklist notification failures away from the checkout decision ([870b2fa](https://github.com/casoware/commerce-components/commit/870b2fa1dfd744aa1ebcf0c1ebea94c92cedaef1))
+* mask the tax ID on customer order pages and in customer emails ([bbde990](https://github.com/casoware/commerce-components/commit/bbde990cef86e1a24ff0f848f307fd4a15c64011))
+* match the shipping name in the blocklist without a shipping street ([5bd9d17](https://github.com/casoware/commerce-components/commit/5bd9d171f69e044d642037261cddff24968ad176))
+* take update requirements from the offered release ([6d319c4](https://github.com/casoware/commerce-components/commit/6d319c48fdddf4c8bd26ffdae01fcbaec2ee6fba))
+
+
+### Documentation
+
+* adopt the Casoware look for the documentation site ([ed3fa83](https://github.com/casoware/commerce-components/commit/ed3fa837b7754149edbea64a0ead094422450011))
+* keep code names whole in tables and make the copy button visible ([a9df9be](https://github.com/casoware/commerce-components/commit/a9df9be90ef906bf6f4956d1fa16be85c36b064a))
+* show the tax ID display setting in the screenshots ([5f2ecec](https://github.com/casoware/commerce-components/commit/5f2ecec9427d3a974044137ebf202cc4da175524))
+
+
+### Continuous Integration
+
+* publish a release only after its zip is verified ([15f7322](https://github.com/casoware/commerce-components/commit/15f73227b4f93237621cd193115be9a03f66f160))
+
 ## [0.2.0](https://github.com/casoware/commerce-components/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
