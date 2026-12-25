@@ -114,7 +114,7 @@ Filters `woocommerce_cart_shipping_packages` and replaces the destination postco
 
 Runs on `woocommerce_store_api_checkout_update_order_from_request`, before payment, and throws the Store API `RouteException` with the configured message when a rule matches. Only `POST` requests are checked, because `PUT` and `PATCH` save changes to a draft and never place an order.
 
-- `Module` collects the checkout data, records blocked attempts and sends notifications. Request values take precedence over values on the order. The shipping address falls back to the billing address when it has no street.
+- `Module` collects the checkout data, records blocked attempts and sends notifications. Request values take precedence over values on the order. The shipping address falls back to the billing address when it has no street; the shipping name and phone are read before that and are always checked.
 - `Matcher` compares the data with the rules in this order: email, phone, name, address, IP. The first match wins.
 - `Normalizer` produces the comparable form of each value.
 

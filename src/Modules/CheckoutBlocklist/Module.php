@@ -342,8 +342,12 @@ final class Module implements ModuleInterface {
 		$billing          = $this->merge_address( $billing_request, $this->order_address( $order, 'billing' ) );
 		$shipping         = $this->merge_address( $shipping_request, $this->order_address( $order, 'shipping' ) );
 
-		// Read before the billing fallback below, which would drop a shipping phone sent without a street.
+		// Read before the billing fallback below, which would drop a shipping phone or name sent without a street.
 		$phones = array( $billing['phone'], $shipping['phone'] );
+		$names  = array(
+			trim( $billing['first_name'] . ' ' . $billing['last_name'] ),
+			trim( $shipping['first_name'] . ' ' . $shipping['last_name'] ),
+		);
 
 		if ( ! $this->has_address( $shipping ) ) {
 			$shipping = $billing;
@@ -381,10 +385,7 @@ final class Module implements ModuleInterface {
 		return array(
 			'email'     => $billing['email'],
 			'phones'    => $phones,
-			'names'     => array(
-				trim( $billing['first_name'] . ' ' . $billing['last_name'] ),
-				trim( $shipping['first_name'] . ' ' . $shipping['last_name'] ),
-			),
+			'names'     => $names,
 			'addresses' => array_values( array_unique( array_filter( array( $natural, $swapped ), 'strlen' ) ) ),
 			'ip'        => class_exists( '\WC_Geolocation' ) ? (string) \WC_Geolocation::get_ip_address() : '',
 		);

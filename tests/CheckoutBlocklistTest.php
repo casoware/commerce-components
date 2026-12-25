@@ -350,6 +350,38 @@ final class CheckoutBlocklistTest extends TestCase {
 		);
 	}
 
+	public function test_the_shipping_name_is_matched_without_a_shipping_street(): void {
+		$module = new Module();
+		$module->boot(
+			new Settings(
+				array( $module ),
+				array(
+					'modules'  => array( Module::ID => true ),
+					'settings' => array( Module::ID => array( 'blocked_names' => 'Robin Blocked' ) ),
+				),
+				array()
+			)
+		);
+
+		$this->expectException( RouteException::class );
+		$module->validate_checkout(
+			new \WC_Order(),
+			new \WP_REST_Request(
+				array(
+					'billing_address'  => array(
+						'first_name' => 'Alex',
+						'last_name'  => 'Example',
+						'address_1'  => '1 Test Street',
+					),
+					'shipping_address' => array(
+						'first_name' => 'Robin',
+						'last_name'  => 'Blocked',
+					),
+				)
+			)
+		);
+	}
+
 	public function test_normalizer_uses_word_boundaries_for_address_fragments(): void {
 		$matcher = new Matcher( new Normalizer() );
 
