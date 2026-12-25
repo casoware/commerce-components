@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Build dist/casoware-commerce-components.zip, the file WordPress installs and the updater downloads.
+# Build and verify dist/casoware-commerce-components.zip, the file WordPress installs and the updater downloads.
+# The zip appears in dist/ only if every check passes.
 # Usage: bin/build-zip.sh [tree-ish] [expected-version]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+zip=dist/casoware-commerce-components.zip
+mkdir -p dist
+rm -f "$zip"
 
 ref="${1:-HEAD}"
 expected="${2:-}"
@@ -19,7 +24,29 @@ for found in "$constant" "$stable" "${expected:-$header}"; do
 	fi
 done
 
-mkdir -p dist
-git archive --format=zip --prefix=casoware-commerce-components/ -o dist/casoware-commerce-components.zip "$ref" \
+# The updater shows the requirements in readme.txt, WordPress enforces those in the plugin header.
+for name in 'Requires at least' 'Requires PHP'; do
+	enforced="$(git show "$ref:casoware-commerce-components.php" | sed -nE "s/^ \* $name: +(.+)$/\1/p")"
+	shown="$(git show "$ref:readme.txt" | sed -nE "s/^$name: (.+)$/\1/p")"
+	if [[ -z "$enforced" || "$enforced" != "$shown" ]]; then
+		echo "'$name' differs: header='$enforced' readme.txt='$shown'" >&2
+		exit 1
+	fi
+done
+
+trap 'rm -f "$zip.tmp"' EXIT
+git archive --format=zip --prefix=casoware-commerce-components/ -o "$zip.tmp" "$ref" \
 	casoware-commerce-components.php src readme.txt LICENSE
+
+unzip -tqq "$zip.tmp"
+if unzip -Z1 "$zip.tmp" | grep -vE '^casoware-commerce-components/(casoware-commerce-components\.php|readme\.txt|LICENSE|src/(.+(/|\.php))?)?$'; then
+	echo 'The zip contains the files above, which do not belong in it.' >&2
+	exit 1
+fi
+packed="$(unzip -p "$zip.tmp" casoware-commerce-components/casoware-commerce-components.php | sed -nE 's/^ \* Version: +(.+)$/\1/p')"
+if [[ "$packed" != "$header" ]]; then
+	echo "The packed plugin header says '$packed', expected $header" >&2
+	exit 1
+fi
+mv "$zip.tmp" "$zip"
 echo "dist/casoware-commerce-components.zip ($header)"

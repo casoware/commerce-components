@@ -25,7 +25,7 @@ CI runs these on every pull request. To run them yourself:
 | `composer check` | Composer validation, syntax, coding standards and tests |
 | `composer lint` | `php -l` and PHPCS only |
 | `composer test` | PHPUnit only |
-| `bin/build-zip.sh` | Builds `dist/casoware-commerce-components.zip` from committed files; fails if the version strings differ |
+| `bin/build-zip.sh` | Builds `dist/casoware-commerce-components.zip` from committed files and verifies it; fails if the versions or requirements differ or a file does not belong in it |
 | `pip install -r docs/requirements.txt && mkdocs build --strict` | Documentation site |
 
 Tests cover registry contents, disabled modules not booting, settings sanitizing and merging, unknown keys not persisting, the tax ID schema per country, blocklist matching, address characters, and no translation during startup. Extend them when you change any of these. Use `example.com` addresses and `555-01xx` phone numbers in fixtures.
@@ -71,6 +71,7 @@ Existing sites store or depend on these:
 | Module IDs | `recipient_tax_id`, `guest_order_linking`, `dummy_shipping_postcode`, `checkout_blocklist`, `shipping_address_characters` |
 | Checkout field | `casoware-commerce-components/recipient-tax-id` |
 | Release asset | `casoware-commerce-components.zip` |
+| Release tag | `v1.2.3`. The updater reads the requirements of a release from `readme.txt` at its tag |
 | `Update URI` header | `https://github.com/casoware/commerce-components` |
 
 The ID of a new module is permanent once it has been released.
@@ -93,6 +94,17 @@ It needs Docker, about 3 GB of images and 2 GB of memory. It starts a throwaway 
 
 Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`), because [release-please](https://github.com/googleapis/release-please) derives the next version and the changelog from them.
 
-release-please keeps a release pull request open on `main`. Merging it creates the tag and the GitHub release; the workflow then runs the checks on the tag, builds `casoware-commerce-components.zip` and attaches it. Installed copies of the plugin find the new version there.
+release-please keeps a release pull request open on `main`. Merging it creates the tag and a draft GitHub release; the workflow then runs the checks on the tag, builds and verifies `casoware-commerce-components.zip`, attaches it and only then publishes the release. If a step fails, the release stays a draft and is not offered to anyone. Installed copies of the plugin find the new version once it is published.
+
+To make a release by hand, run `composer check` on the release commit, then `bin/build-zip.sh <commit> <version>`. The script does every check on the zip itself and leaves no file behind when one fails. Then attach the zip before the release becomes public:
+
+```bash
+# The release exists as a draft:
+gh release upload v1.2.3 dist/casoware-commerce-components.zip
+gh release edit v1.2.3 --draft=false
+
+# There is no release yet; gh publishes it after the upload:
+gh release create v1.2.3 dist/casoware-commerce-components.zip --target <commit> --notes-file notes.md
+```
 
 Do not edit version numbers or `CHANGELOG.md` by hand. release-please writes the version into the lines marked `x-release-please-version` or enclosed by `x-release-please-start-version` / `x-release-please-end`. Keep the markers on their own lines in the plugin header and `readme.txt`: text after a header value becomes part of it. In `readme.txt` they must look like `Name: value`, because the WordPress.org parser stops reading headers at any other line.
