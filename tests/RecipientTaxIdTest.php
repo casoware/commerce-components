@@ -30,6 +30,17 @@ final class RecipientTaxIdTest extends TestCase {
 		$this->assertArrayNotHasKey( 'billing_address', $args['required']['customer']['properties'] );
 	}
 
+	public function test_the_field_applies_only_to_orders_that_are_shipped(): void {
+		$args    = ( new Module() )->registration_args( $this->settings() );
+		$shipped = array(
+			'needs_shipping'     => array( 'const' => true ),
+			'prefers_collection' => array( 'const' => false ),
+		);
+
+		$this->assertSame( $shipped, $args['required']['cart']['properties'] );
+		$this->assertSame( $shipped, $args['hidden']['not']['properties']['cart']['properties'] );
+	}
+
 	/**
 	 * @dataProvider destination_country_provider
 	 */
@@ -233,6 +244,6 @@ final class RecipientTaxIdTest extends TestCase {
 	 * @return array<int, string>
 	 */
 	private function visible_countries( array $args ): array {
-		return $args['hidden']['customer']['properties']['shipping_address']['properties']['country']['not']['enum'];
+		return $args['hidden']['not']['properties']['customer']['properties']['shipping_address']['properties']['country']['enum'];
 	}
 }

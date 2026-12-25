@@ -89,7 +89,7 @@ To add a module:
 Registers the Additional Checkout Field `casoware-commerce-components/recipient-tax-id` on `woocommerce_init`.
 
 - The location is `order`, not `address`: address fields exist separately for billing and shipping, while a shipment needs one identifier. WooCommerce renders order fields in the `woocommerce/checkout-order-information-block` block.
-- `required` and `hidden` are JSON Schema conditions on `customer.shipping_address.country`: required for the countries in `required_countries`, hidden for countries in neither list. A country in `optional_countries` matches neither condition, so the field is shown and may stay empty.
+- `required` and `hidden` are JSON Schema conditions on `cart.needs_shipping`, `cart.prefers_collection` (local pickup) and `customer.shipping_address.country`: required when the order ships to a country in `required_countries`, hidden when it ships to a country in neither list or does not ship at all. `hidden` is the negation of "ships to a listed country", so it is a complete schema instead of a list of document properties. WooCommerce 9.9 does not support that form and gets a rule on the country alone. A country in `optional_countries` matches neither condition, so the field is shown and may stay empty.
 - An empty `enum` is not valid JSON Schema. Without required countries `required` is `false`, and without any countries the field is not registered.
 - WooCommerce evaluates them in the browser and on the server, so the module adds no validation of its own beyond a maximum length.
 - `maxLength` is camelCase because WooCommerce maps input attributes to React properties.
@@ -148,7 +148,7 @@ WordPress.org does not accept plugins that update from another server. The updat
 
 ## Tests and releases
 
-The unit tests run without WordPress. They cover module state, settings, field registration, matching and the updater. The checkout field itself is rendered by WooCommerce, so check changes to it in a real Checkout Block as well: with a configured and a non-configured shipping country, after switching between them, and with a billing country that differs from the shipping country.
+The unit tests run without WordPress. They cover module state, settings, field registration, matching and the updater. The checkout field itself is rendered by WooCommerce, so check changes to it in a real Checkout Block as well: with a configured and a non-configured shipping country, after switching between them, with local pickup, with only virtual products, and with a billing country that differs from the shipping country.
 
 `.github/workflows/ci.yml` runs `composer check` on every supported PHP version and builds the zip. `.github/workflows/docs.yml` builds the documentation site and publishes it from `main`.
 

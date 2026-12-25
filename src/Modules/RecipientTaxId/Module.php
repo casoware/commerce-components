@@ -48,7 +48,7 @@ final class Module implements ModuleInterface {
 	}
 
 	public function description(): string {
-		return __( 'Collects one customs or tax identifier at checkout: required for some shipping destinations, optional for others, hidden for the rest.', 'casoware-commerce-components' );
+		return __( 'Collects one customs or tax identifier at checkout: required for some shipping destinations, optional for others, hidden for the rest and for orders that are not shipped.', 'casoware-commerce-components' );
 	}
 
 	public function default_enabled(): bool {
@@ -228,13 +228,22 @@ final class Module implements ModuleInterface {
 	}
 
 	/**
-	 * Matches when the shipping country is one of the given countries.
+	 * Matches when the order is shipped to one of the given countries.
+	 *
+	 * A shipping country alone is not enough: WooCommerce keeps the saved country of a shopper who buys
+	 * only virtual products or collects the order.
 	 *
 	 * @param array<int, string> $countries
 	 * @return array<string, mixed>
 	 */
 	public static function required_schema( array $countries ): array {
 		return array(
+			'cart'     => array(
+				'properties' => array(
+					'needs_shipping'     => array( 'const' => true ),
+					'prefers_collection' => array( 'const' => false ),
+				),
+			),
 			'customer' => array(
 				'properties' => array(
 					'shipping_address' => array(
@@ -250,25 +259,37 @@ final class Module implements ModuleInterface {
 	}
 
 	/**
-	 * Matches when the shipping country is none of the given countries.
+	 * Matches whenever the order is not shipped to one of the given countries.
+	 *
+	 * WooCommerce 9.9 cannot evaluate a rule that covers the cart or the customer. There the field is
+	 * hidden by country only, so it stays visible, but optional, when nothing is shipped.
 	 *
 	 * @param array<int, string> $countries
 	 * @return array<string, mixed>
 	 */
 	public static function hidden_schema( array $countries ): array {
-		return array(
-			'customer' => array(
-				'properties' => array(
-					'shipping_address' => array(
-						'properties' => array(
-							'country' => array(
-								'not' => array(
-									'enum' => array_values( $countries ),
+		if ( defined( 'WC_VERSION' ) && version_compare( (string) WC_VERSION, '10.0', '<' ) ) {
+			return array(
+				'customer' => array(
+					'properties' => array(
+						'shipping_address' => array(
+							'properties' => array(
+								'country' => array(
+									'not' => array(
+										'enum' => array_values( $countries ),
+									),
 								),
 							),
 						),
 					),
 				),
+			);
+		}
+
+		return array(
+			'type' => 'object',
+			'not'  => array(
+				'properties' => self::required_schema( $countries ),
 			),
 		);
 	}
