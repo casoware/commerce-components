@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/casoware/commerce-components/compare/v0.3.1...v0.3.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **tax-id:** do not ask for the tax ID with local pickup from a shipping zone ([c404e38](https://github.com/casoware/commerce-components/commit/c404e38e052d5706e613fac587d7498e058d59f3))
+
 ## [0.3.1](https://github.com/casoware/commerce-components/compare/v0.3.0...v0.3.1) (2026-12-26)
 
 
