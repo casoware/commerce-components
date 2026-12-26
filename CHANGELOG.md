@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.1](https://github.com/casoware/commerce-components/compare/v0.3.0...v0.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **blocklist:** send one email for simultaneous blocked checkouts ([ed3018d](https://github.com/casoware/commerce-components/commit/ed3018dcc8ab5148e11434b30cfade0b6cfe6c6b))
+* **tax-id:** require the tax ID when one package of a split order ships ([c167766](https://github.com/casoware/commerce-components/commit/c1677664d99d8a0c0c0884a84d90230541e39eff))
+* **updater:** withhold an update until its requirements are known ([09dd680](https://github.com/casoware/commerce-components/commit/09dd68080209d799e6986d8643f1b95f0cb119bc))
+
 ## [0.3.0](https://github.com/casoware/commerce-components/compare/v0.2.0...v0.3.0) (2026-12-25)
 
 
