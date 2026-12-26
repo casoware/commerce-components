@@ -6,6 +6,7 @@ namespace Casoware\CommerceComponents\Modules\RecipientTaxId;
 
 use Casoware\CommerceComponents\Contracts\ModuleInterface;
 use Casoware\CommerceComponents\Settings\Settings;
+use Automattic\WooCommerce\StoreApi\Utilities\LocalPickupUtils;
 
 final class Module implements ModuleInterface {
 	public const ID = 'recipient_tax_id';
@@ -99,7 +100,8 @@ final class Module implements ModuleInterface {
 	public function boot( Settings $settings ): void {
 		$this->settings = $settings;
 
-		add_action( 'woocommerce_init', array( $this, 'register_checkout_field' ), 20 );
+		// The rules list the pickup methods, and plugins may add shipping methods until init has finished.
+		add_action( 'wp_loaded', array( $this, 'register_checkout_field' ) );
 
 		if ( empty( $settings->module_settings( self::ID )['show_full_value'] ) ) {
 			$this->register_customer_mask();
@@ -237,28 +239,19 @@ final class Module implements ModuleInterface {
 	 * @return array<string, mixed>
 	 */
 	public static function required_schema( array $countries ): array {
+		// A rate ID is the ID of its method, usually followed by a colon and an instance number.
+		$pickup_rate = '^(' . implode( '|', LocalPickupUtils::get_local_pickup_method_ids() ) . ')(:|$)';
+
 		return array(
 			'cart'     => array(
 				'properties' => array(
 					'needs_shipping' => array( 'const' => true ),
-				),
-				// prefers_collection is true as soon as one package is picked up. A split order still ships
-				// when another package has a rate that is not a pickup rate.
-				'anyOf'      => array(
-					array(
-						'properties' => array(
-							'prefers_collection' => array( 'const' => false ),
-						),
-					),
-					array(
-						'properties' => array(
-							'shipping_rates' => array(
-								'type'     => 'array',
-								'minItems' => 2,
-								'contains' => array(
-									'not' => array( 'pattern' => '^(local_pickup|pickup_location)(:|$)' ),
-								),
-							),
+					// The selected rate of each package. prefers_collection is no substitute: in the browser it
+					// follows the pickup switch, not the rates, and it is true for a partly shipped order.
+					'shipping_rates' => array(
+						'type'     => 'array',
+						'contains' => array(
+							'not' => array( 'pattern' => $pickup_rate ),
 						),
 					),
 				),

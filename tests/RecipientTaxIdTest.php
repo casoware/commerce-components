@@ -32,23 +32,19 @@ final class RecipientTaxIdTest extends TestCase {
 
 	public function test_the_field_applies_only_to_orders_that_are_shipped(): void {
 		$args = ( new Module() )->registration_args( $this->settings() );
-		$cart = $args['required']['cart'];
+		$cart = $args['required']['cart']['properties'];
 
-		$this->assertSame( array( 'needs_shipping' => array( 'const' => true ) ), $cart['properties'] );
-		$this->assertSame( array( 'prefers_collection' => array( 'const' => false ) ), $cart['anyOf'][0]['properties'] );
-		$this->assertSame( $cart, $args['hidden']['not']['properties']['cart'] );
-	}
+		$this->assertSame( array( 'const' => true ), $cart['needs_shipping'] );
+		$this->assertSame( $args['required']['cart'], $args['hidden']['not']['properties']['cart'] );
 
-	public function test_a_split_order_with_a_shipped_package_counts_as_shipped(): void {
-		$args   = ( new Module() )->registration_args( $this->settings() );
-		$rates  = $args['required']['cart']['anyOf'][1]['properties']['shipping_rates'];
-		$pickup = '/' . $rates['contains']['not']['pattern'] . '/';
-
-		// Two or more packages, at least one of them with a rate that is not a pickup rate.
-		$this->assertSame( 2, $rates['minItems'] );
+		// At least one selected rate that is not a pickup rate, however many packages there are.
+		$this->assertSame( array( 'needs_shipping', 'shipping_rates' ), array_keys( $cart ) );
+		$this->assertSame( array( 'type', 'contains' ), array_keys( $cart['shipping_rates'] ) );
+		$pickup = '/' . $cart['shipping_rates']['contains']['not']['pattern'] . '/';
 		$this->assertMatchesRegularExpression( $pickup, 'local_pickup:2' );
 		$this->assertMatchesRegularExpression( $pickup, 'pickup_location:0' );
 		$this->assertDoesNotMatchRegularExpression( $pickup, 'flat_rate:1' );
+		$this->assertDoesNotMatchRegularExpression( $pickup, 'local_pickup_courier:1' );
 	}
 
 	/**
@@ -174,7 +170,7 @@ final class RecipientTaxIdTest extends TestCase {
 		$registry->boot_enabled( $settings );
 
 		$this->assertArrayHasKey( 'woocommerce_admin_order_data_after_shipping_address', $GLOBALS['cwcomp_test_actions'] );
-		$this->assertArrayNotHasKey( 'woocommerce_init', $GLOBALS['cwcomp_test_actions'] );
+		$this->assertArrayNotHasKey( 'wp_loaded', $GLOBALS['cwcomp_test_actions'] );
 	}
 
 	public function test_admin_display_shows_the_value_only_while_woocommerce_does_not(): void {
