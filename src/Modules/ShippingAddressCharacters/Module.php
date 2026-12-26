@@ -65,7 +65,7 @@ final class Module implements ModuleInterface {
 			),
 			'error_message'        => array(
 				'label'       => static fn (): string => __( 'Checkout message', 'casoware-commerce-components' ),
-				'description' => static fn (): string => __( 'Shown to the shopper, followed by the names of the fields to correct.', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'Shown to the shopper at the address field, followed by the characters that are not accepted.', 'casoware-commerce-components' ),
 				'type'        => 'text',
 				'wide'        => true,
 				'default'     => self::DEFAULT_ERROR_MESSAGE,
@@ -76,6 +76,36 @@ final class Module implements ModuleInterface {
 	public function boot( Settings $settings ): void {
 		$this->settings = $settings;
 		add_action( 'woocommerce_blocks_validate_location_address_fields', array( $this, 'validate_address' ), 10, 3 );
+		add_action( 'woocommerce_blocks_enqueue_checkout_block_scripts_after', array( $this, 'enqueue_script' ) );
+	}
+
+	/**
+	 * WooCommerce has no setting for a live check of its own address fields that could name the characters,
+	 * so a small script sets the message through the Checkout Block's validation store.
+	 */
+	public function enqueue_script(): void {
+		if ( null === $this->settings || is_admin() ) {
+			return;
+		}
+
+		$settings = $this->settings->module_settings( self::ID );
+		$data     = array(
+			'pattern' => $this->matcher->javascript_pattern( (bool) $settings['allow_accented_latin'], (bool) $settings['allow_curly_quotes'] ),
+			'fields'  => self::FIELDS,
+			'pickup'  => array_values( LocalPickupUtils::get_local_pickup_method_ids() ),
+			'message' => $this->error_message( (string) $settings['error_message'] ) . ' '
+				/* translators: %s: comma-separated characters. */
+				. __( 'Not accepted: %s', 'casoware-commerce-components' ),
+		);
+
+		wp_enqueue_script(
+			'cwcomp-checkout-address',
+			plugins_url( 'assets/checkout-address.js', CWCOMP_FILE ),
+			array( 'wp-data', 'wc-settings', 'wc-blocks-data-store' ),
+			CWCOMP_VERSION,
+			array( 'in_footer' => true )
+		);
+		wp_add_inline_script( 'cwcomp-checkout-address', 'window.cwcompCheckoutAddress = ' . wp_json_encode( $data, JSON_HEX_TAG ) . ';', 'before' );
 	}
 
 	/**
@@ -97,10 +127,23 @@ final class Module implements ModuleInterface {
 		$errors->add(
 			self::ERROR_CODE,
 			sprintf(
-				/* translators: 1: configured message, 2: comma-separated field names. */
+				/* translators: 1: configured message, 2: comma-separated field names, each with its characters in brackets. */
 				__( '%1$s Please check: %2$s.', 'casoware-commerce-components' ),
 				$this->error_message( (string) $settings['error_message'] ),
-				implode( ', ', $this->field_labels( $invalid, $this->country( $fields ) ) )
+				implode(
+					', ',
+					array_map(
+						fn ( string $key, string $label ): string => $label . ' (' . implode(
+							', ',
+							array_map(
+								array( $this, 'character_name' ),
+								$this->matcher->rejected( $fields[ $key ], (bool) $settings['allow_accented_latin'], (bool) $settings['allow_curly_quotes'] )
+							)
+						) . ')',
+						$invalid,
+						$this->field_labels( $invalid, $this->country( $fields ) )
+					)
+				)
 			)
 		);
 	}
@@ -112,6 +155,13 @@ final class Module implements ModuleInterface {
 		return self::DEFAULT_ERROR_MESSAGE === $message
 			? __( 'Please enter your shipping address using English letters and numbers only. Our shipping labels cannot print other characters.', 'casoware-commerce-components' )
 			: $message;
+	}
+
+	/**
+	 * Characters that cannot be seen on their own are named by their code.
+	 */
+	private function character_name( string $character ): string {
+		return 1 === preg_match( '/[\p{M}\p{C}\p{Z}]/u', $character ) ? sprintf( 'U+%04X', mb_ord( $character, 'UTF-8' ) ) : $character;
 	}
 
 	/**

@@ -143,7 +143,7 @@ final class ShippingAddressCharactersTest extends TestCase {
 	public function test_enabled_module_uses_the_address_validation_hook(): void {
 		( new Module() )->boot( $this->settings() );
 
-		$this->assertSame( array( self::HOOK ), array_keys( $GLOBALS['cwcomp_test_actions'] ) );
+		$this->assertSame( array( self::HOOK, 'woocommerce_blocks_enqueue_checkout_block_scripts_after' ), array_keys( $GLOBALS['cwcomp_test_actions'] ) );
 		$this->assertSame( 3, $GLOBALS['cwcomp_test_actions'][ self::HOOK ][0]['accepted_args'] );
 	}
 
@@ -161,7 +161,7 @@ final class ShippingAddressCharactersTest extends TestCase {
 		);
 
 		$this->assertSame(
-			Module::DEFAULT_ERROR_MESSAGE . ' Please check: First name, City, ZIP Code.',
+			Module::DEFAULT_ERROR_MESSAGE . ' Please check: First name (А, л, е, к, с), City (北, 京, 市), ZIP Code (１, ３, ２, ０).',
 			$errors->get_error_message( Module::ERROR_CODE )
 		);
 	}
@@ -169,7 +169,7 @@ final class ShippingAddressCharactersTest extends TestCase {
 	public function test_configured_message_is_used(): void {
 		$errors = $this->validate( array( 'city' => 'Łódź' ), array( 'error_message' => 'Latin letters only.' ) );
 
-		$this->assertSame( 'Latin letters only. Please check: City.', $errors->get_error_message( Module::ERROR_CODE ) );
+		$this->assertSame( 'Latin letters only. Please check: City (Ł, ó, ź).', $errors->get_error_message( Module::ERROR_CODE ) );
 	}
 
 	public function test_accented_letters_follow_the_setting(): void {
@@ -185,7 +185,7 @@ final class ShippingAddressCharactersTest extends TestCase {
 
 		$this->assertSame( array(), $this->validate( $address )->errors );
 		$this->assertStringContainsString(
-			'Please check: Last name, Apartment, suite, etc..',
+			'Please check: Last name (’), Apartment, suite, etc. (“, ”).',
 			$this->validate( $address, array( 'allow_curly_quotes' => false ) )->get_error_message( Module::ERROR_CODE )
 		);
 	}

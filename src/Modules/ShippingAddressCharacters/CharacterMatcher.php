@@ -24,9 +24,29 @@ final class CharacterMatcher {
 	private const CURLY_QUOTES = '\x{2018}\x{2019}\x{201C}\x{201D}';
 
 	public function is_printable( string $value, bool $allow_accented, bool $allow_curly_quotes ): bool {
-		$allowed = self::BASIC . ( $allow_accented ? self::ACCENTED : '' ) . ( $allow_curly_quotes ? self::CURLY_QUOTES : '' );
-
 		// Invalid UTF-8 makes preg_match() return false, which counts as not printable.
-		return 1 === preg_match( '/\A[' . $allowed . ']*\z/u', $value );
+		return 1 === preg_match( '/\A[' . $this->allowed( $allow_accented, $allow_curly_quotes ) . ']*\z/u', $value );
+	}
+
+	/**
+	 * The characters of a text that are not printable, each once.
+	 *
+	 * @return array<int, string>
+	 */
+	public function rejected( string $value, bool $allow_accented, bool $allow_curly_quotes ): array {
+		preg_match_all( '/[^' . $this->allowed( $allow_accented, $allow_curly_quotes ) . ']/u', mb_scrub( $value, 'UTF-8' ), $matches );
+
+		return array_values( array_unique( $matches[0] ) );
+	}
+
+	/**
+	 * Matches one character that is not printable, as a JavaScript pattern for the `u` flag.
+	 */
+	public function javascript_pattern( bool $allow_accented, bool $allow_curly_quotes ): string {
+		return '[^' . str_replace( '\x{', '\u{', $this->allowed( $allow_accented, $allow_curly_quotes ) ) . ']';
+	}
+
+	private function allowed( bool $allow_accented, bool $allow_curly_quotes ): string {
+		return self::BASIC . ( $allow_accented ? self::ACCENTED : '' ) . ( $allow_curly_quotes ? self::CURLY_QUOTES : '' );
 	}
 }
