@@ -376,29 +376,6 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 
-if ( ! function_exists( 'get_transient' ) ) {
-	function get_transient( string $transient ): mixed {
-		return $GLOBALS['cwcomp_test_local_transients'][ $transient ] ?? false;
-	}
-}
-
-if ( ! function_exists( 'set_transient' ) ) {
-	function set_transient( string $transient, mixed $value, int $expiration ): bool {
-		$GLOBALS['cwcomp_test_local_transients'][ $transient ]            = $value;
-		$GLOBALS['cwcomp_test_local_transient_expirations'][ $transient ] = $expiration;
-
-		return true;
-	}
-}
-
-if ( ! function_exists( 'delete_transient' ) ) {
-	function delete_transient( string $transient ): bool {
-		unset( $GLOBALS['cwcomp_test_local_transients'][ $transient ] );
-
-		return true;
-	}
-}
-
 if ( ! function_exists( 'wp_mail' ) ) {
 	/**
 	 * @param string|array<int, string> $to
@@ -410,7 +387,9 @@ if ( ! function_exists( 'wp_mail' ) ) {
 			'message' => $message,
 		);
 
-		return $GLOBALS['cwcomp_test_mail_result'] ?? true;
+		$result = $GLOBALS['cwcomp_test_mail_result'] ?? true;
+
+		return is_callable( $result ) ? $result() : $result;
 	}
 }
 
@@ -488,20 +467,54 @@ if ( ! function_exists( 'esc_url_raw' ) ) {
 	}
 }
 
-$GLOBALS['cwcomp_test_actions']                     = array();
-$GLOBALS['cwcomp_test_filters']                     = array();
-$GLOBALS['cwcomp_test_transients']                  = array();
-$GLOBALS['cwcomp_test_transient_expirations']       = array();
-$GLOBALS['cwcomp_test_http_response']               = array();
-$GLOBALS['cwcomp_test_http_responses']              = array();
-$GLOBALS['cwcomp_test_last_http_request']           = array();
-$GLOBALS['cwcomp_test_registered_fields']           = array();
-$GLOBALS['cwcomp_test_ip_address']                  = '';
-$GLOBALS['cwcomp_test_options']                     = array( 'admin_email' => 'owner@example.com' );
-$GLOBALS['cwcomp_test_local_transients']            = array();
-$GLOBALS['cwcomp_test_local_transient_expirations'] = array();
-$GLOBALS['cwcomp_test_log_records']                 = array();
-$GLOBALS['cwcomp_test_mails']                       = array();
-$GLOBALS['cwcomp_test_mail_result']                 = true;
-$GLOBALS['cwcomp_test_chosen_shipping_methods']     = array();
-$GLOBALS['cwcomp_test_translation_count']           = 0;
+/**
+ * Knows only the two statements of the notification cooldown.
+ */
+$GLOBALS['wpdb'] = new class() { // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	public string $options = 'wp_options';
+
+	/** @var array<string, int> */
+	public array $rows = array();
+
+	/**
+	 * @return array<int, mixed>
+	 */
+	public function prepare( string $query, mixed ...$values ): array {
+		return array( $query, ...$values );
+	}
+
+	/**
+	 * @param array<int, mixed> $statement
+	 */
+	public function query( array $statement ): int {
+		if ( str_starts_with( $statement[0], 'INSERT IGNORE' ) ) {
+			list( , $name, $value ) = $statement;
+			$changed                = ! isset( $this->rows[ $name ] );
+		} else {
+			list( , $value, $name, $expected ) = $statement;
+			$changed                           = isset( $this->rows[ $name ] ) && $this->rows[ $name ] <= $expected;
+		}
+
+		if ( $changed ) {
+			$this->rows[ $name ] = $value;
+		}
+
+		return (int) $changed;
+	}
+};
+
+$GLOBALS['cwcomp_test_actions']                 = array();
+$GLOBALS['cwcomp_test_filters']                 = array();
+$GLOBALS['cwcomp_test_transients']              = array();
+$GLOBALS['cwcomp_test_transient_expirations']   = array();
+$GLOBALS['cwcomp_test_http_response']           = array();
+$GLOBALS['cwcomp_test_http_responses']          = array();
+$GLOBALS['cwcomp_test_last_http_request']       = array();
+$GLOBALS['cwcomp_test_registered_fields']       = array();
+$GLOBALS['cwcomp_test_ip_address']              = '';
+$GLOBALS['cwcomp_test_options']                 = array( 'admin_email' => 'owner@example.com' );
+$GLOBALS['cwcomp_test_log_records']             = array();
+$GLOBALS['cwcomp_test_mails']                   = array();
+$GLOBALS['cwcomp_test_mail_result']             = true;
+$GLOBALS['cwcomp_test_chosen_shipping_methods'] = array();
+$GLOBALS['cwcomp_test_translation_count']       = 0;

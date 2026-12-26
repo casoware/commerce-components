@@ -13,7 +13,7 @@ final class Module implements ModuleInterface {
 
 	private const LOG_SOURCE = 'casoware-commerce-components-blocklist';
 
-	private const NOTIFICATION_TRANSIENT = 'cwcomp_blocklist_notice';
+	private const COOLDOWN_OPTION = 'cwcomp_blocklist_cooldown';
 
 	public const DEFAULT_ERROR_MESSAGE = 'Sorry, we are unable to accept this order. Please contact us if you need assistance.';
 
@@ -237,10 +237,6 @@ final class Module implements ModuleInterface {
 			return;
 		}
 
-		if ( function_exists( 'get_transient' ) && false !== get_transient( self::NOTIFICATION_TRANSIENT ) ) {
-			return;
-		}
-
 		$recipients = $this->notification_recipients( $module_settings['notification_recipients'] ?? '' );
 
 		if ( empty( $recipients ) && function_exists( 'get_option' ) ) {
@@ -283,9 +279,59 @@ final class Module implements ModuleInterface {
 			)
 		);
 
-		if ( wp_mail( $recipients, $subject, $body ) && function_exists( 'set_transient' ) ) {
-			set_transient( self::NOTIFICATION_TRANSIENT, 1, $cooldown * MINUTE_IN_SECONDS );
+		// Claimed only briefly while sending, so a request that dies here does not use up the cooldown.
+		$claim = time() + MINUTE_IN_SECONDS;
+
+		if ( ! $this->claim_cooldown( $claim ) ) {
+			return;
 		}
+
+		$sent = false;
+
+		try {
+			$sent = wp_mail( $recipients, $subject, $body );
+		} finally {
+			// A failed email frees the cooldown at once.
+			$this->replace_cooldown( $claim, $sent ? time() + $cooldown * MINUTE_IN_SECONDS : 0 );
+		}
+	}
+
+	/**
+	 * Reserve the notification until the given time. Only one of several simultaneous requests succeeds.
+	 *
+	 * The option holds the end of the cooldown. The options API and transients cannot do this: they read
+	 * first and write later, and add_option() overwrites a row that another request has just added.
+	 */
+	private function claim_cooldown( int $until ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		$added = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %d, 'off')",
+				self::COOLDOWN_OPTION,
+				$until
+			)
+		);
+
+		return 1 === $added || $this->replace_cooldown( time(), $until );
+	}
+
+	/**
+	 * Move the end of the cooldown, unless it is later than expected because another request has set it.
+	 */
+	private function replace_cooldown( int $expected, int $until ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		return 1 === $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->options} SET option_value = %d WHERE option_name = %s AND option_value + 0 <= %d",
+				$until,
+				self::COOLDOWN_OPTION,
+				$expected
+			)
+		);
 	}
 
 	/**

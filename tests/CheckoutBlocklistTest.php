@@ -14,14 +14,13 @@ use PHPUnit\Framework\TestCase;
 
 final class CheckoutBlocklistTest extends TestCase {
 	protected function setUp(): void {
-		$GLOBALS['cwcomp_test_actions']                     = array();
-		$GLOBALS['cwcomp_test_ip_address']                  = '';
-		$GLOBALS['cwcomp_test_options']                     = array( 'admin_email' => 'owner@example.com' );
-		$GLOBALS['cwcomp_test_local_transients']            = array();
-		$GLOBALS['cwcomp_test_local_transient_expirations'] = array();
-		$GLOBALS['cwcomp_test_log_records']                 = array();
-		$GLOBALS['cwcomp_test_mails']                       = array();
-		$GLOBALS['cwcomp_test_mail_result']                 = true;
+		$GLOBALS['cwcomp_test_actions']     = array();
+		$GLOBALS['cwcomp_test_ip_address']  = '';
+		$GLOBALS['cwcomp_test_options']     = array( 'admin_email' => 'owner@example.com' );
+		$GLOBALS['wpdb']->rows              = array();
+		$GLOBALS['cwcomp_test_log_records'] = array();
+		$GLOBALS['cwcomp_test_mails']       = array();
+		$GLOBALS['cwcomp_test_mail_result'] = true;
 	}
 
 	public function test_module_is_opt_in_and_registers_store_api_validation(): void {
@@ -178,7 +177,7 @@ final class CheckoutBlocklistTest extends TestCase {
 		$this->assertCount( 1, $GLOBALS['cwcomp_test_mails'] );
 		$this->assertSame( array( 'owner@example.com' ), $GLOBALS['cwcomp_test_mails'][0]['to'] );
 		$this->assertStringContainsString( 'Order/draft ID: 1', $GLOBALS['cwcomp_test_mails'][0]['message'] );
-		$this->assertSame( 15 * MINUTE_IN_SECONDS, reset( $GLOBALS['cwcomp_test_local_transient_expirations'] ) );
+		$this->assertEqualsWithDelta( time() + 15 * MINUTE_IN_SECONDS, reset( $GLOBALS['wpdb']->rows ), 5 );
 
 		try {
 			$module->validate_checkout( $order, $request );
@@ -253,18 +252,29 @@ final class CheckoutBlocklistTest extends TestCase {
 		// Preparing the email fails.
 		$reject( $broken );
 		$this->assertSame( array(), $GLOBALS['cwcomp_test_mails'] );
-		$this->assertSame( array(), $GLOBALS['cwcomp_test_local_transients'] );
 
-		// Sending it fails.
+		// Sending it fails, first with a result and then with an error.
 		$GLOBALS['cwcomp_test_mail_result'] = false;
 		$reject( new \WC_Order() );
-		$this->assertSame( array(), $GLOBALS['cwcomp_test_local_transients'] );
-
-		// The next attempt is reported and starts the cooldown.
-		$GLOBALS['cwcomp_test_mail_result'] = true;
+		$GLOBALS['cwcomp_test_mail_result'] = static fn (): bool => throw new \TypeError( 'Broken by another plugin.' );
 		$reject( new \WC_Order() );
 		$this->assertCount( 2, $GLOBALS['cwcomp_test_mails'] );
-		$this->assertCount( 1, $GLOBALS['cwcomp_test_local_transients'] );
+
+		// The next attempt is reported. Another one that arrives while its email is being sent is not.
+		$GLOBALS['cwcomp_test_mail_result'] = static function () use ( $reject ): bool {
+			$GLOBALS['cwcomp_test_mail_result'] = true;
+			$reject( new \WC_Order() );
+			return true;
+		};
+		$reject( new \WC_Order() );
+		$this->assertCount( 3, $GLOBALS['cwcomp_test_mails'] );
+
+		// Neither is a later one, until the cooldown ends.
+		$reject( new \WC_Order() );
+		$this->assertCount( 3, $GLOBALS['cwcomp_test_mails'] );
+		$GLOBALS['wpdb']->rows = array_fill_keys( array_keys( $GLOBALS['wpdb']->rows ), time() - 1 );
+		$reject( new \WC_Order() );
+		$this->assertCount( 4, $GLOBALS['cwcomp_test_mails'] );
 	}
 
 	public function test_draft_updates_are_not_checked_or_recorded(): void {
