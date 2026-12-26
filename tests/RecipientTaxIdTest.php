@@ -37,10 +37,13 @@ final class RecipientTaxIdTest extends TestCase {
 		$this->assertSame( array( 'const' => true ), $cart['needs_shipping'] );
 		$this->assertSame( $args['required']['cart'], $args['hidden']['not']['properties']['cart'] );
 
-		// At least one selected rate that is not a pickup rate, however many packages there are.
+		// Not shipped only when there are selected rates and all of them are pickup rates. An empty list
+		// means that no rate has been calculated yet, and the order still needs the tax ID.
 		$this->assertSame( array( 'needs_shipping', 'shipping_rates' ), array_keys( $cart ) );
-		$this->assertSame( array( 'type', 'contains' ), array_keys( $cart['shipping_rates'] ) );
-		$pickup = '/' . $cart['shipping_rates']['contains']['not']['pattern'] . '/';
+		$collected = $cart['shipping_rates']['not'];
+		$this->assertSame( array( 'type', 'minItems', 'items' ), array_keys( $collected ) );
+		$this->assertSame( 1, $collected['minItems'] );
+		$pickup = '/' . $collected['items']['pattern'] . '/';
 		$this->assertMatchesRegularExpression( $pickup, 'local_pickup:2' );
 		$this->assertMatchesRegularExpression( $pickup, 'pickup_location:0' );
 		$this->assertDoesNotMatchRegularExpression( $pickup, 'flat_rate:1' );

@@ -246,12 +246,16 @@ final class Module implements ModuleInterface {
 			'cart'     => array(
 				'properties' => array(
 					'needs_shipping' => array( 'const' => true ),
-					// The selected rate of each package. prefers_collection is no substitute: in the browser it
-					// follows the pickup switch, not the rates, and it is true for a partly shipped order.
+					// The selected rate of each package. The order is collected when there are rates and all of
+					// them are pickup rates. Without any rate yet, for example until the address is complete, it
+					// counts as shipped, because an order can be placed in the same request that sets the
+					// address. prefers_collection is no substitute: in the browser it follows the pickup
+					// switch, not the rates, and it is true for a partly shipped order.
 					'shipping_rates' => array(
-						'type'     => 'array',
-						'contains' => array(
-							'not' => array( 'pattern' => $pickup_rate ),
+						'not' => array(
+							'type'     => 'array',
+							'minItems' => 1,
+							'items'    => array( 'pattern' => $pickup_rate ),
 						),
 					),
 				),
