@@ -145,13 +145,27 @@ final class Settings {
 	}
 
 	/**
-	 * Sanitize the complete option value submitted by the Settings API.
+	 * Sanitize a value submitted by the Settings API. A tab of the settings page submits one module, so
+	 * everything missing from the input keeps its stored value.
 	 *
 	 * @param mixed $input
 	 * @return array<string, mixed>
 	 */
 	public function sanitize( mixed $input ): array {
-		return $this->normalize( is_array( $input ) ? $input : array(), true );
+		$input  = is_array( $input ) ? $input : array();
+		$merged = $this->all();
+
+		foreach ( array_keys( $this->modules ) as $module_id ) {
+			if ( isset( $input['modules'][ $module_id ] ) ) {
+				$merged['modules'][ $module_id ] = $input['modules'][ $module_id ];
+			}
+
+			if ( isset( $input['settings'][ $module_id ] ) && is_array( $input['settings'][ $module_id ] ) ) {
+				$merged['settings'][ $module_id ] = array_merge( $merged['settings'][ $module_id ], $input['settings'][ $module_id ] );
+			}
+		}
+
+		return $this->normalize( $merged, true );
 	}
 
 	public function initialize_option(): void {

@@ -36,10 +36,10 @@ done
 
 trap 'rm -f "$zip.tmp"' EXIT
 git archive --format=zip --prefix=casoware-commerce-components/ -o "$zip.tmp" "$ref" \
-	casoware-commerce-components.php src readme.txt LICENSE
+	casoware-commerce-components.php assets src readme.txt LICENSE
 
 unzip -tqq "$zip.tmp"
-if unzip -Z1 "$zip.tmp" | grep -vE '^casoware-commerce-components/(casoware-commerce-components\.php|readme\.txt|LICENSE|src/(.+(/|\.php))?)?$'; then
+if unzip -Z1 "$zip.tmp" | grep -vE '^casoware-commerce-components/(casoware-commerce-components\.php|readme\.txt|LICENSE|assets/([a-z-]+\.(css|js))?|src/(.+(/|\.php))?)?$'; then
 	echo 'The zip contains the files above, which do not belong in it.' >&2
 	exit 1
 fi

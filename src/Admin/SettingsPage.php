@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Casoware\CommerceComponents\Admin;
 
+use Casoware\CommerceComponents\Contracts\ModuleInterface;
 use Casoware\CommerceComponents\ModuleRegistry;
 use Casoware\CommerceComponents\Settings\Settings;
 
@@ -23,6 +24,8 @@ final class SettingsPage {
 
 	private Settings $settings;
 
+	private string $hook_suffix = '';
+
 	public function __construct( ModuleRegistry $registry, Settings $settings ) {
 		$this->registry = $registry;
 		$this->settings = $settings;
@@ -31,6 +34,7 @@ final class SettingsPage {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_shared_menu' ), 9 );
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( CWCOMP_FILE ), array( $this, 'add_action_links' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
 	}
@@ -88,7 +92,7 @@ final class SettingsPage {
 	}
 
 	public function add_menu(): void {
-		add_submenu_page(
+		$this->hook_suffix = (string) add_submenu_page(
 			self::MENU_SLUG,
 			__( 'Casoware Commerce Components', 'casoware-commerce-components' ),
 			__( 'Commerce Components', 'casoware-commerce-components' ),
@@ -102,64 +106,93 @@ final class SettingsPage {
 		remove_submenu_page( self::MENU_SLUG, self::MENU_SLUG );
 	}
 
+	public function enqueue_assets( string $hook_suffix ): void {
+		if ( $hook_suffix !== $this->hook_suffix ) {
+			return;
+		}
+
+		wp_enqueue_style( 'cwcomp-settings', plugins_url( 'assets/settings.css', CWCOMP_FILE ), array(), CWCOMP_VERSION );
+	}
+
 	public function render(): void {
 		if ( ! current_user_can( $this->capability() ) ) {
 			wp_die( esc_html__( 'You do not have permission to manage Casoware Commerce Components.', 'casoware-commerce-components' ) );
 		}
 
-		$countries = $this->settings->available_countries();
+		$current = $this->current_module();
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Casoware Commerce Components', 'casoware-commerce-components' ); ?></h1>
-			<p><?php esc_html_e( 'Checkout and order components for WooCommerce. Each one is switched on and configured separately.', 'casoware-commerce-components' ); ?></p>
 			<?php settings_errors(); // WordPress prints the save notice by itself only on pages under Settings. ?>
 
-			<form action="options.php" method="post">
-				<?php settings_fields( Settings::OPTION_GROUP ); ?>
-
+			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Components', 'casoware-commerce-components' ); ?>">
 				<?php foreach ( $this->registry->all() as $module ) : ?>
-					<?php
-					$module_id       = $module->id();
-					$module_settings = $this->settings->module_settings( $module_id );
-					$module_enabled  = $this->settings->module_enabled( $module_id );
-					?>
-					<div class="cwcomp-module">
-						<h2><?php echo esc_html( $module->name() ); ?></h2>
-						<p><?php echo esc_html( $module->description() ); ?></p>
-
-						<p>
-							<input
-								type="hidden"
-								name="<?php echo esc_attr( Settings::OPTION_NAME . '[modules][' . $module_id . ']' ); ?>"
-								value="0"
-							/>
-							<label>
-								<input
-									type="checkbox"
-									name="<?php echo esc_attr( Settings::OPTION_NAME . '[modules][' . $module_id . ']' ); ?>"
-									value="1"
-									<?php checked( $module_enabled ); ?>
-								/>
-								<?php esc_html_e( 'Enabled', 'casoware-commerce-components' ); ?>
-							</label>
-						</p>
-
-						<?php if ( ! empty( $module->settings_fields() ) ) : ?>
-							<table class="form-table" role="presentation">
-								<tbody>
-									<?php foreach ( $module->settings_fields() as $key => $field ) : ?>
-										<?php $this->render_field( $module_id, (string) $key, $field, $module_settings, $countries ); ?>
-									<?php endforeach; ?>
-								</tbody>
-							</table>
-						<?php endif; ?>
-					</div>
+					<?php $enabled = $this->settings->module_enabled( $module->id() ); ?>
+					<a
+						class="nav-tab<?php echo $module === $current ? ' nav-tab-active' : ''; ?>"
+						href="<?php echo esc_url( $this->tab_url( $module->id() ) ); ?>"
+						<?php echo $module === $current ? 'aria-current="page"' : ''; ?>
+					>
+						<?php echo esc_html( $module->name() ); ?>
+						<span class="cwcomp-state<?php echo $enabled ? ' cwcomp-state-on' : ''; ?>"><?php echo $enabled ? esc_html__( 'On', 'casoware-commerce-components' ) : esc_html__( 'Off', 'casoware-commerce-components' ); ?></span>
+					</a>
 				<?php endforeach; ?>
+			</nav>
 
-				<?php submit_button(); ?>
-			</form>
+			<?php $this->render_module( $current ); ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The form holds one module. Settings::sanitize() keeps the stored values of the others.
+	 */
+	private function render_module( ModuleInterface $module ): void {
+		$module_id       = $module->id();
+		$module_settings = $this->settings->module_settings( $module_id );
+		$countries       = $this->settings->available_countries();
+		$enabled_name    = Settings::OPTION_NAME . '[modules][' . $module_id . ']';
+		?>
+		<form class="cwcomp-module" action="options.php" method="post">
+			<?php settings_fields( Settings::OPTION_GROUP ); ?>
+
+			<h2><?php echo esc_html( $module->name() ); ?></h2>
+			<p><?php echo esc_html( $module->description() ); ?></p>
+
+			<input type="hidden" name="<?php echo esc_attr( $enabled_name ); ?>" value="0" />
+			<label class="cwcomp-toggle">
+				<input
+					type="checkbox"
+					role="switch"
+					name="<?php echo esc_attr( $enabled_name ); ?>"
+					value="1"
+					<?php checked( $this->settings->module_enabled( $module_id ) ); ?>
+				/>
+				<?php esc_html_e( 'Enabled', 'casoware-commerce-components' ); ?>
+			</label>
+
+			<table class="form-table cwcomp-settings" role="presentation">
+				<tbody>
+					<?php foreach ( $module->settings_fields() as $key => $field ) : ?>
+						<?php $this->render_field( $module_id, (string) $key, $field, $module_settings, $countries ); ?>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+
+			<?php submit_button(); ?>
+		</form>
+		<?php
+	}
+
+	private function current_module(): ModuleInterface {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses which tab to show.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+		return $this->registry->get( $tab ) ?? $this->registry->all()[0];
+	}
+
+	private function tab_url( string $module_id ): string {
+		return admin_url( 'admin.php?page=' . self::PAGE_SLUG . '&tab=' . $module_id );
 	}
 
 	/**
