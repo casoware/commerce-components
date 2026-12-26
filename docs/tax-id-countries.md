@@ -10,7 +10,7 @@ How to read the **Needed** column:
 - **Always**: customs or carriers hold or return ordinary consumer parcels without the number.
 - **Sometimes**: needed above a value, for some goods or carriers, or collected from the recipient later.
 - **If available**: the post office asks for it, with no stated penalty.
-- **Unconfirmed**: no customs, postal or carrier page was found that states a rule. The country is on the optional list as a precaution.
+- **Unconfirmed**: no customs, postal or carrier page was found that states a rule. The country is optional by default as a precaution.
 
 Numbers in brackets refer to the [sources](#sources).
 
@@ -62,11 +62,11 @@ Numbers in brackets refer to the [sources](#sources).
 | Türkiye | TCKN (people), VKN (companies) | People and companies | Sometimes | Since February 6, 2026 consumer parcels need **formal clearance** through a customs broker. A number alone does not solve that [1][41][42] |
 | United Arab Emirates | Emirates ID | People | Unconfirmed | Secondary sources contradict each other |
 
-## On neither list
+## Off by default
 
 - **No rule found** that a consumer has to give an ID number for an ordinary parcel: Australia, Canada, Japan, Malaysia, Morocco, Switzerland, United Kingdom, and New Zealand below NZ$1,000 [1][14][43][44][45].
-- **European Union:** no EU-wide rule for consumers was found. An EORI number identifies businesses, and an IOSS number belongs to the seller [46]. Italy and Spain are on the optional list. Practice in the other member states is poorly documented.
-- **Unclear:** Bangladesh, Bolivia, Colombia, Costa Rica, Egypt, El Salvador, Guatemala, Nepal, Sri Lanka, Ukraine. If a carrier asks you for a number there, add the country to one of the lists.
+- **European Union:** no EU-wide rule for consumers was found. An EORI number identifies businesses, and an IOSS number belongs to the seller [46]. Italy and Spain are optional by default. Practice in the other member states is poorly documented.
+- **Unclear:** Bangladesh, Bolivia, Colombia, Costa Rica, Egypt, El Salvador, Guatemala, Nepal, Sri Lanka, Ukraine. If a carrier asks you for a number there, set the country to **Optional** or **Required**.
 
 ## Sources
 
