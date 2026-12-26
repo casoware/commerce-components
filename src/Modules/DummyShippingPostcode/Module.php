@@ -43,7 +43,7 @@ final class Module implements ModuleInterface {
 			'countries' => array(
 				'label'       => static fn (): string => __( 'Destinations', 'casoware-commerce-components' ),
 				'description' => static fn (): string => __( 'Shipping-rate packages for these countries use the fallback postcode.', 'casoware-commerce-components' ),
-				'type'        => 'country_multi_select',
+				'type'        => 'country_list',
 				'default'     => self::DEFAULT_COUNTRIES,
 			),
 			'postcode'  => array(

@@ -161,11 +161,34 @@ final class Settings {
 			}
 
 			if ( isset( $input['settings'][ $module_id ] ) && is_array( $input['settings'][ $module_id ] ) ) {
-				$merged['settings'][ $module_id ] = array_merge( $merged['settings'][ $module_id ], $input['settings'][ $module_id ] );
+				$merged['settings'][ $module_id ] = array_merge( $merged['settings'][ $module_id ], $this->lists_from_states( $module_id, $input['settings'][ $module_id ] ) );
 			}
 		}
 
 		return $this->normalize( $merged, true );
+	}
+
+	/**
+	 * A country list with `states` is submitted as one state per country. Each state is the key of the
+	 * setting that stores the countries in that state.
+	 *
+	 * @param array<string, mixed> $input
+	 * @return array<string, mixed>
+	 */
+	private function lists_from_states( string $module_id, array $input ): array {
+		foreach ( $this->modules[ $module_id ]->settings_fields() as $key => $field ) {
+			$submitted = $input[ $key ] ?? null;
+
+			if ( ! isset( $field['states'] ) || ( '' !== $submitted && ( ! is_array( $submitted ) || array_is_list( $submitted ) ) ) ) {
+				continue;
+			}
+
+			foreach ( array_keys( $field['states'] ) as $list ) {
+				$input[ $list ] = is_array( $submitted ) ? array_map( 'strval', array_keys( $submitted, $list, true ) ) : array();
+			}
+		}
+
+		return $input;
 	}
 
 	public function initialize_option(): void {
@@ -288,7 +311,7 @@ final class Settings {
 			case 'number':
 				return $this->sanitize_number( $value, (int) $default, $field );
 
-			case 'country_multi_select':
+			case 'country_list':
 				$countries = $this->normalize_country_codes( is_array( $value ) ? $value : array() );
 
 				return $saving

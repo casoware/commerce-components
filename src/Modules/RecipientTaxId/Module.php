@@ -62,17 +62,20 @@ final class Module implements ModuleInterface {
 	public function settings_fields(): array {
 		return array(
 			'required_countries' => array(
-				'label'       => static fn (): string => __( 'Required destinations', 'casoware-commerce-components' ),
-				'description' => static fn (): string => __( 'The field is shown and must be filled in for these shipping destinations.', 'casoware-commerce-components' ),
-				'type'        => 'country_multi_select',
+				'label'       => static fn (): string => __( 'Destinations', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'Required: the field must be filled in. Optional: it is shown but may stay empty. Off: it is not shown.', 'casoware-commerce-components' ),
+				'type'        => 'country_list',
+				'states'      => array(
+					'optional_countries' => static fn (): string => __( 'Optional', 'casoware-commerce-components' ),
+					'required_countries' => static fn (): string => __( 'Required', 'casoware-commerce-components' ),
+				),
 				'default'     => self::DEFAULT_REQUIRED_COUNTRIES,
 			),
 			'optional_countries' => array(
-				'label'       => static fn (): string => __( 'Optional destinations', 'casoware-commerce-components' ),
-				'description' => static fn (): string => __( 'The field is shown but may be left empty. A country on both lists is required.', 'casoware-commerce-components' ),
-				'type'        => 'country_multi_select',
-				'exclude'     => 'required_countries',
-				'default'     => self::DEFAULT_OPTIONAL_COUNTRIES,
+				'type'     => 'country_list',
+				'shown_in' => 'required_countries',
+				'exclude'  => 'required_countries',
+				'default'  => self::DEFAULT_OPTIONAL_COUNTRIES,
 			),
 			'label'              => array(
 				'label'       => static fn (): string => __( 'Field label', 'casoware-commerce-components' ),

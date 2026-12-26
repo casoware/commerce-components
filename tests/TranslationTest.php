@@ -24,6 +24,10 @@ final class TranslationTest extends TestCase {
 	public function test_every_field_has_a_label_and_a_description(): void {
 		foreach ( Plugin::instance( CWCOMP_FILE )->registry()->all() as $module ) {
 			foreach ( $module->settings_fields() as $key => $field ) {
+				if ( isset( $field['shown_in'] ) ) {
+					continue;
+				}
+
 				$this->assertNotSame( '', $field['label'](), $key );
 				$this->assertNotSame( '', $field['description'](), $key );
 			}

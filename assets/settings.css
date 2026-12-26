@@ -20,6 +20,18 @@
 	background: #00a32a;
 }
 
+.cwcomp-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 24px;
+	margin-top: 16px;
+}
+
+.cwcomp-heading h2 {
+	margin: 0;
+}
+
 .cwcomp-toggle {
 	display: inline-flex;
 	align-items: center;
@@ -66,5 +78,103 @@
 
 /* The settings of a disabled module stay readable and editable. */
 .cwcomp-module:has(.cwcomp-toggle input:not(:checked)) .cwcomp-settings {
-	opacity: 0.6;
+	opacity: 0.7;
+}
+
+.cwcomp-list {
+	max-width: 640px;
+}
+
+.cwcomp-list [hidden] {
+	display: none;
+}
+
+.cwcomp-list-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin-bottom: 8px;
+}
+
+.cwcomp-list-tools .cwcomp-list-filter {
+	flex: 1 1 180px;
+	min-width: 0;
+}
+
+.cwcomp-list-bulk {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cwcomp-list-scroll {
+	max-height: 380px;
+	overflow-y: auto;
+	border: 1px solid #c3c4c7;
+}
+
+.cwcomp-list-scroll .widefat {
+	border: 0;
+}
+
+/* WordPress stacks and pads the cells of form tables; this one is a data table. */
+.cwcomp-list-scroll .widefat :is(th, td) {
+	display: table-cell;
+	width: auto;
+	padding: 4px 10px;
+	vertical-align: middle;
+	border-bottom: 1px solid #f0f0f1;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.cwcomp-list-scroll .widefat [hidden] {
+	display: none;
+}
+
+.cwcomp-list-scroll thead :is(th, td) {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: #fff;
+	font-weight: 600;
+	box-shadow: inset 0 -1px #c3c4c7;
+}
+
+.cwcomp-list-scroll tbody th {
+	font-weight: 400;
+}
+
+.cwcomp-list-scroll tbody th label {
+	font-weight: 400;
+}
+
+.cwcomp-list-scroll tbody tr:has(.cwcomp-list-row:checked),
+.cwcomp-list-scroll tbody tr:hover {
+	background: #f0f6fc;
+}
+
+.cwcomp-list-scroll .widefat .cwcomp-list-tick {
+	width: 24px;
+	padding-inline-end: 0;
+}
+
+.cwcomp-list-tick input[type="checkbox"] {
+	margin: 0;
+}
+
+.cwcomp-list-scroll select {
+	min-height: 28px;
+	line-height: 1.8;
+}
+
+/* A state other than Off stands out while scanning. */
+.cwcomp-list-scroll tbody tr:has(option[value=""]:checked) select {
+	color: #646970;
+}
+
+.cwcomp-list-counts span {
+	margin-inline-end: 12px;
 }

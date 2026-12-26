@@ -112,6 +112,7 @@ final class SettingsPage {
 		}
 
 		wp_enqueue_style( 'cwcomp-settings', plugins_url( 'assets/settings.css', CWCOMP_FILE ), array(), CWCOMP_VERSION );
+		wp_enqueue_script( 'cwcomp-settings', plugins_url( 'assets/settings.js', CWCOMP_FILE ), array(), CWCOMP_VERSION, array( 'in_footer' => true ) );
 	}
 
 	public function render(): void {
@@ -156,25 +157,28 @@ final class SettingsPage {
 		<form class="cwcomp-module" action="options.php" method="post">
 			<?php settings_fields( Settings::OPTION_GROUP ); ?>
 
-			<h2><?php echo esc_html( $module->name() ); ?></h2>
+			<div class="cwcomp-heading">
+				<h2><?php echo esc_html( $module->name() ); ?></h2>
+				<input type="hidden" name="<?php echo esc_attr( $enabled_name ); ?>" value="0" />
+				<label class="cwcomp-toggle">
+					<input
+						type="checkbox"
+						role="switch"
+						name="<?php echo esc_attr( $enabled_name ); ?>"
+						value="1"
+						<?php checked( $this->settings->module_enabled( $module_id ) ); ?>
+					/>
+					<?php esc_html_e( 'Enabled', 'casoware-commerce-components' ); ?>
+				</label>
+			</div>
 			<p><?php echo esc_html( $module->description() ); ?></p>
-
-			<input type="hidden" name="<?php echo esc_attr( $enabled_name ); ?>" value="0" />
-			<label class="cwcomp-toggle">
-				<input
-					type="checkbox"
-					role="switch"
-					name="<?php echo esc_attr( $enabled_name ); ?>"
-					value="1"
-					<?php checked( $this->settings->module_enabled( $module_id ) ); ?>
-				/>
-				<?php esc_html_e( 'Enabled', 'casoware-commerce-components' ); ?>
-			</label>
 
 			<table class="form-table cwcomp-settings" role="presentation">
 				<tbody>
 					<?php foreach ( $module->settings_fields() as $key => $field ) : ?>
-						<?php $this->render_field( $module_id, (string) $key, $field, $module_settings, $countries ); ?>
+						<?php if ( empty( $field['shown_in'] ) ) : ?>
+							<?php $this->render_field( $module_id, (string) $key, $field, $module_settings, $countries ); ?>
+						<?php endif; ?>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
@@ -217,8 +221,8 @@ final class SettingsPage {
 		<tr>
 			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
 			<td>
-				<?php if ( 'country_multi_select' === $type ) : ?>
-					<?php $this->render_country_field( $id, $name, $value, $countries ); ?>
+				<?php if ( 'country_list' === $type ) : ?>
+					<?php $this->render_country_list( $id, $name, $key, $field, $module_settings, $countries ); ?>
 				<?php elseif ( 'textarea' === $type ) : ?>
 					<textarea
 						class="large-text code"
@@ -274,23 +278,29 @@ final class SettingsPage {
 	}
 
 	/**
-	 * @param mixed $value
+	 * A field with `states` also shows the lists named there: a country is on one of them or on none.
+	 *
+	 * @param array<string, mixed> $field
+	 * @param array<string, mixed> $module_settings
 	 * @param array<string, string> $countries
 	 */
-	private function render_country_field( string $id, string $name, mixed $value, array $countries ): void {
-		$selected = is_array( $value ) ? array_map( 'strval', $value ) : array();
+	private function render_country_list( string $id, string $name, string $key, array $field, array $module_settings, array $countries ): void {
+		$states  = array_map( static fn ( \Closure $label ): string => $label(), $field['states'] ?? array() );
+		$current = array();
 
-		printf(
-			'<input type="hidden" name="%s[]" value="" />',
-			esc_attr( $name )
-		);
+		foreach ( array() === $states ? array( 'on' => $key ) : array_combine( array_keys( $states ), array_keys( $states ) ) as $state => $list ) {
+			$current += array_fill_keys( $module_settings[ $list ], $state );
+		}
+
+		// Without this, a form in which nothing is selected would not contain the setting at all.
+		printf( '<input type="hidden" name="%s" value="" />', esc_attr( $name ) );
 
 		if ( empty( $countries ) ) {
-			foreach ( $selected as $country ) {
+			foreach ( $current as $country => $state ) {
 				printf(
-					'<input type="hidden" name="%s[]" value="%s" />',
-					esc_attr( $name ),
-					esc_attr( $country )
+					'<input type="hidden" name="%s" value="%s" />',
+					esc_attr( $name . ( array() === $states ? '[]' : '[' . $country . ']' ) ),
+					esc_attr( array() === $states ? $country : $state )
 				);
 			}
 
@@ -298,33 +308,13 @@ final class SettingsPage {
 			return;
 		}
 
-		printf(
-			'<select multiple size="8" id="%s" name="%s[]">',
-			esc_attr( $id ),
-			esc_attr( $name )
-		);
-
-		foreach ( $countries as $code => $country ) {
-			printf(
-				'<option value="%s"%s>%s</option>',
-				esc_attr( $code ),
-				selected( in_array( $code, $selected, true ), true, false ),
-				esc_html( $country )
-			);
-		}
-
-		echo '</select>';
-
-		// A multiple select shows only a few rows at a time.
-		printf(
-			'<p>%s</p>',
-			esc_html(
-				sprintf(
-					/* translators: %s: comma-separated country names. */
-					__( 'Selected: %s', 'casoware-commerce-components' ),
-					implode( ', ', array_intersect_key( $countries, array_flip( $selected ) ) )
-				)
-			)
+		( new SelectionTable() )->render(
+			$id,
+			$name,
+			__( 'Country', 'casoware-commerce-components' ),
+			array_map( static fn ( string $country ): array => array( 'label' => html_entity_decode( $country ) ), $countries ),
+			$states,
+			array_intersect_key( $current, $countries )
 		);
 	}
 
