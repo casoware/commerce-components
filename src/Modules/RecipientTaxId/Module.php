@@ -273,31 +273,10 @@ final class Module implements ModuleInterface {
 	/**
 	 * Matches whenever the order is not shipped to one of the given countries.
 	 *
-	 * WooCommerce 9.9 cannot evaluate a rule that covers the cart or the customer. There the field is
-	 * hidden by country only, so it stays visible, but optional, when nothing is shipped.
-	 *
 	 * @param array<int, string> $countries
 	 * @return array<string, mixed>
 	 */
 	public static function hidden_schema( array $countries ): array {
-		if ( defined( 'WC_VERSION' ) && version_compare( (string) WC_VERSION, '10.0', '<' ) ) {
-			return array(
-				'customer' => array(
-					'properties' => array(
-						'shipping_address' => array(
-							'properties' => array(
-								'country' => array(
-									'not' => array(
-										'enum' => array_values( $countries ),
-									),
-								),
-							),
-						),
-					),
-				),
-			);
-		}
-
 		return array(
 			'type' => 'object',
 			'not'  => array(

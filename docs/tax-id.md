@@ -12,9 +12,9 @@ One text field in the **Additional order information** step of the Checkout bloc
 | Optional destinations | Shown, marked "(optional)". The order can be placed with or without it |
 | Neither list | Not shown |
 
-The field is also not shown, and not required, when nothing is shipped: the cart holds only virtual products, or the shopper collects the whole order, by **Local pickup** in a shipping zone or at a pickup location. If one part is collected and another is shipped, the table above applies. WooCommerce 9.9 cannot hide the field in these cases; there it is shown as optional.
+The field is also not shown, and not required, when nothing is shipped: the cart holds only virtual products, or the shopper collects the whole order, by **Local pickup** in a shipping zone or at a pickup location. If one part is collected and another is shipped, the table above applies.
 
-Older WooCommerce versions keep the error of an empty required field when the field becomes optional while the page is open. The shopper then has to type something in the field, and may delete it again, before the order can be placed. In WooCommerce 9.9 this happens after a switch to pickup, and up to at least 10.4 after a switch from a required to an optional country. WooCommerce 11.4 does not have this problem.
+On WooCommerce 11.3, a shopper who first had a required country and then switches to an optional one must type something in the field once before the order can be placed; the text can be deleted again. WooCommerce 11.4 fixes this.
 
 Shipping to Mexico, a required destination, after clicking **Place Order** with the field empty:
 

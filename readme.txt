@@ -1,7 +1,7 @@
 === Casoware Commerce Components ===
 Contributors: casoware
 Tags: checkout, customs, tax id, fraud, shipping address
-Requires at least: 6.7
+Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
 License: MIT
@@ -21,7 +21,7 @@ Casoware Commerce Components contains four modules, each enabled and configured 
 * Normalized Checkout Blocklist: rejects orders that match email, address, phone, name or IP rules.
 * Shipping Address Characters: rejects shipping addresses with characters that carrier labels cannot print, and tells the shopper which fields to retype.
 
-Casoware Commerce Components requires WooCommerce 9.9 or newer. It supports the Checkout Block, the Store API and High-Performance Order Storage. Classic shortcode checkout is not supported.
+Casoware Commerce Components requires WooCommerce 11.3 or newer. It supports the Checkout Block, the Store API and High-Performance Order Storage. Classic shortcode checkout is not supported.
 
 Documentation: https://casoware.github.io/commerce-components/
 

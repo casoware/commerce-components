@@ -12,7 +12,7 @@ use Casoware\CommerceComponents\Modules\ShippingAddressCharacters\Module as Ship
 use Casoware\CommerceComponents\Settings\Settings;
 
 final class Plugin {
-	private const MINIMUM_WOOCOMMERCE_VERSION = '9.9.0';
+	private const MINIMUM_WOOCOMMERCE_VERSION = '11.3.0';
 
 	private static ?self $instance = null;
 
@@ -108,7 +108,7 @@ final class Plugin {
 				self::MINIMUM_WOOCOMMERCE_VERSION,
 				WC_VERSION
 			)
-			: __( 'Casoware Commerce Components requires WooCommerce 9.9 or newer. WooCommerce is not active.', 'casoware-commerce-components' );
+			: __( 'Casoware Commerce Components requires WooCommerce 11.3 or newer. WooCommerce is not active.', 'casoware-commerce-components' );
 
 		printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( $message ) );
 	}

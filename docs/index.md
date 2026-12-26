@@ -21,8 +21,8 @@ If WooCommerce is inactive, the page moves to **Settings → Commerce Components
 
 | | Minimum | Tested with |
 |---|---|---|
-| WordPress | 6.7 | 7.2 |
-| WooCommerce | 9.9 | 11.3 and 11.4 |
+| WordPress | 7.0 | 7.2 |
+| WooCommerce | 11.3 | 11.3 and 11.4 |
 | PHP | 8.3 | 8.3 to 8.6 |
 
 The Checkout block, the Store API and High-Performance Order Storage (HPOS) are supported. **The classic shortcode checkout is not supported**: the tax ID field, the blocklist and the address check do nothing there.

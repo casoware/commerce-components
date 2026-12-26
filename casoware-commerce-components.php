@@ -8,9 +8,9 @@
  * Plugin URI:        https://github.com/casoware/commerce-components
  * Author:            casoware
  * Author URI:        https://github.com/casoware
- * Requires at least: 6.7
+ * Requires at least: 7.0
  * Requires PHP:      8.3
- * WC requires at least: 9.9
+ * WC requires at least: 11.3
  * WC tested up to:   11.4
  * Update URI:        https://github.com/casoware/commerce-components
  * Text Domain:       casoware-commerce-components

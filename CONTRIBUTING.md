@@ -12,7 +12,7 @@ cd casoware-commerce-components
 composer install
 ```
 
-Composer is for development tools only; the plugin runs without `vendor/`. To try the plugin, put the folder in `wp-content/plugins/` of a WordPress 6.7+ site with WooCommerce 9.9+ and activate it.
+Composer is for development tools only; the plugin runs without `vendor/`. To try the plugin, put the folder in `wp-content/plugins/` of a WordPress 7.0+ site with WooCommerce 11.3+ and activate it.
 
 The plugin is **one plugin containing independently switchable internal modules**; modules are not separate WordPress plugins. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the source layout, startup, settings, each module and how to add one.
 
@@ -36,7 +36,7 @@ The checkout field is rendered by WooCommerce, so also try changes to it in a re
 
 ### Compatibility
 
-- PHP 8.3+, WordPress 6.7+, WooCommerce 9.9+ (conditional Additional Checkout Fields). Declare only what is supported and tested: HPOS (`custom_order_tables`) and Cart and Checkout Blocks. Classic shortcode checkout is not supported; do not build a second implementation for it.
+- PHP 8.3+, WordPress 7.0+, WooCommerce 11.3+. Declare only what is supported and tested: HPOS (`custom_order_tables`) and Cart and Checkout Blocks. Classic shortcode checkout is not supported; do not build a second implementation for it.
 - When WooCommerce is missing or too old: no fatal error, no modules booted, an admin notice, settings still reachable. No polyfills for WooCommerce APIs.
 - Native APIs first: WooCommerce CRUD (`wc_get_order()`, never `wp_posts` or `wp_postmeta` for orders), Blocks and Store API over DOM manipulation, the Settings API over custom POST handlers, documented hooks over output surgery. Check the current WooCommerce API before inventing a workaround.
 - Zero runtime dependencies. The admin page is plain WordPress HTML and CSS with no JavaScript build.

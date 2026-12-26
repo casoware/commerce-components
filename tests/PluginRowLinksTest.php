@@ -53,7 +53,7 @@ final class PluginRowLinksTest extends TestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_settings_link_points_under_woocommerce_when_it_is_active(): void {
-		define( 'WC_VERSION', '9.9.0' );
+		define( 'WC_VERSION', '11.3.0' );
 
 		$this->assertSame(
 			array( 'settings' => '<a href="https://example.com/wp-admin/admin.php?page=casoware-commerce-components">Settings</a>' ),

@@ -25,7 +25,7 @@ Casoware Commerce Components is one WordPress plugin with internal modules. The 
 2. `Plugin::instance()` registers all modules and creates the settings service. Metadata of disabled modules is therefore always available to the settings page.
 3. `Plugin::boot()` registers the settings, the settings page and these hooks:
    - `before_woocommerce_init`: declares `custom_order_tables` and `cart_checkout_blocks` compatibility through `Automattic\WooCommerce\Utilities\FeaturesUtil`.
-   - `plugins_loaded`, priority 20: checks for WooCommerce 9.9 or newer and boots the enabled modules.
+   - `plugins_loaded`, priority 20: checks for WooCommerce 11.3 or newer and boots the enabled modules.
    - `admin_notices`: explains a missing or too-old WooCommerce.
 4. The line marked `GITHUB UPDATER` in the main file registers the updater.
 
@@ -87,7 +87,7 @@ To add a module:
 Registers the Additional Checkout Field `casoware-commerce-components/recipient-tax-id` on `wp_loaded`, when every shipping method can be registered.
 
 - The location is `order`, not `address`: address fields exist separately for billing and shipping, while a shipment needs one identifier. WooCommerce renders order fields in the `woocommerce/checkout-order-information-block` block.
-- `required` and `hidden` are JSON Schema conditions on `cart.needs_shipping`, `cart.shipping_rates` and `customer.shipping_address.country`: required when the order ships to a country in `required_countries`, hidden when it ships to a country in neither list or does not ship at all. The order ships when at least one of its selected rates does not belong to a method in `LocalPickupUtils::get_local_pickup_method_ids()`, so an address without a rate does not count as shipped yet. `cart.prefers_collection` is not used: in the browser it stays false for the **Local pickup** method of a shipping zone, and it is true for an order that is only partly collected. `hidden` is the negation of "ships to a listed country", so it is a complete schema instead of a list of document properties. WooCommerce 9.9 does not support that form and gets a rule on the country alone. A country in `optional_countries` matches neither condition, so the field is shown and may stay empty.
+- `required` and `hidden` are JSON Schema conditions on `cart.needs_shipping`, `cart.shipping_rates` and `customer.shipping_address.country`: required when the order ships to a country in `required_countries`, hidden when it ships to a country in neither list or does not ship at all. The order ships when at least one of its selected rates does not belong to a method in `LocalPickupUtils::get_local_pickup_method_ids()`, so an address without a rate does not count as shipped yet. `cart.prefers_collection` is not used: in the browser it stays false for the **Local pickup** method of a shipping zone, and it is true for an order that is only partly collected. `hidden` is the negation of "ships to a listed country", so it is a complete schema instead of a list of document properties. A country in `optional_countries` matches neither condition, so the field is shown and may stay empty.
 - An empty `enum` is not valid JSON Schema. Without required countries `required` is `false`, and without any countries the field is not registered.
 - WooCommerce evaluates them in the browser and on the server, so the module adds no validation of its own beyond a maximum length.
 - `maxLength` is camelCase because WooCommerce maps input attributes to React properties.
