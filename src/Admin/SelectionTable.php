@@ -26,9 +26,10 @@ final class SelectionTable {
 		$off     = __( 'Off', 'casoware-commerce-components' );
 		$options = array() === $states ? array( 'on' => __( 'Selected', 'casoware-commerce-components' ) ) : $states;
 		$count   = array_count_values( $current );
+		$is_long = count( $entries ) > self::TOOLBAR_MINIMUM;
 		?>
-		<div class="cwcomp-list" id="<?php echo esc_attr( $id ); ?>">
-			<?php if ( count( $entries ) > self::TOOLBAR_MINIMUM ) : ?>
+		<div class="cwcomp-list" id="<?php echo esc_attr( $id ); ?>" role="group" aria-labelledby="<?php echo esc_attr( $id . '-label' ); ?>">
+			<?php if ( $is_long ) : ?>
 				<div class="cwcomp-list-tools" hidden>
 					<input
 						type="search"
@@ -59,7 +60,9 @@ final class SelectionTable {
 					<thead>
 						<tr>
 							<td class="cwcomp-list-tick"<?php echo array() === $states ? '' : ' hidden'; ?>>
-								<input type="checkbox" class="cwcomp-list-all" hidden aria-label="<?php esc_attr_e( 'Tick all shown', 'casoware-commerce-components' ); ?>" />
+								<?php if ( $is_long ) : ?>
+									<input type="checkbox" class="cwcomp-list-all" hidden aria-label="<?php esc_attr_e( 'Tick all shown', 'casoware-commerce-components' ); ?>" />
+								<?php endif; ?>
 							</td>
 							<th scope="col"><?php echo esc_html( $heading ); ?></th>
 							<?php if ( array() !== $states ) : ?>
@@ -94,7 +97,7 @@ final class SelectionTable {
 								<th scope="row">
 									<label for="<?php echo esc_attr( $entry_id ); ?>"><?php echo esc_html( $entry['label'] ); ?></label>
 									<?php if ( isset( $entry['note'] ) ) : ?>
-										<span class="description"><?php echo esc_html( $entry['note'] ); ?></span>
+										<span class="cwcomp-list-note"><?php echo esc_html( $entry['note'] ); ?></span>
 									<?php endif; ?>
 								</th>
 								<?php if ( array() !== $states ) : ?>
@@ -112,7 +115,7 @@ final class SelectionTable {
 				</table>
 			</div>
 
-			<p class="cwcomp-list-counts" aria-live="polite">
+			<p class="cwcomp-list-counts" aria-live="polite"<?php echo $is_long ? '' : ' hidden'; ?>>
 				<?php foreach ( $options as $state => $label ) : ?>
 					<span><?php echo esc_html( $label ); ?>: <strong data-state="<?php echo esc_attr( $state ); ?>"><?php echo esc_html( (string) ( $count[ $state ] ?? 0 ) ); ?></strong></span>
 				<?php endforeach; ?>

@@ -178,3 +178,8 @@
 .cwcomp-list-counts span {
 	margin-inline-end: 12px;
 }
+
+.cwcomp-list-note {
+	margin-inline-start: 8px;
+	color: #646970;
+}

@@ -318,6 +318,12 @@ if ( ! function_exists( 'sanitize_email' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_users' ) ) {
+	function get_users(): array {
+		return array();
+	}
+}
+
 if ( ! function_exists( 'is_email' ) ) {
 	function is_email( mixed $value ): string|false {
 		return is_scalar( $value ) && filter_var( (string) $value, FILTER_VALIDATE_EMAIL )

@@ -22,10 +22,12 @@ document.querySelectorAll( '.cwcomp-list' ).forEach( ( list ) => {
 			count.textContent = rows.filter( ( row ) => stateOf( row ) === count.dataset.state ).length;
 		} );
 
-		const visible = shown();
-		const on = visible.filter( ( { tick } ) => tick.checked ).length;
-		all.checked = on > 0 && on === visible.length;
-		all.indeterminate = on > 0 && on < visible.length;
+		if ( all ) {
+			const visible = shown();
+			const on = visible.filter( ( { tick } ) => tick.checked ).length;
+			all.checked = on > 0 && on === visible.length;
+			all.indeterminate = on > 0 && on < visible.length;
+		}
 
 		if ( apply ) {
 			ticked.textContent = rows.filter( ( { tick } ) => tick.checked ).length;
@@ -59,16 +61,15 @@ document.querySelectorAll( '.cwcomp-list' ).forEach( ( list ) => {
 		} );
 	} );
 
-	all.addEventListener( 'click', () => {
-		shown().forEach( ( { tick } ) => {
-			tick.checked = all.checked;
-		} );
-	} );
-
 	list.addEventListener( 'click', update );
 	list.addEventListener( 'change', update );
 
 	if ( tools ) {
+		all.addEventListener( 'click', () => {
+			shown().forEach( ( { tick } ) => {
+				tick.checked = all.checked;
+			} );
+		} );
 		filter.addEventListener( 'input', show );
 		only.addEventListener( 'change', show );
 		filter.addEventListener( 'keydown', ( event ) => {

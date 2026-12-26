@@ -318,6 +318,9 @@ final class Settings {
 					? $this->limit_to_known_countries( $countries, is_array( $default ) ? $default : array(), $module_id, $key )
 					: $countries;
 
+			case 'recipients':
+				return ( new Recipients() )->normalize( $value, $saving );
+
 			case 'textarea':
 				return $this->sanitize_textarea( $value );
 

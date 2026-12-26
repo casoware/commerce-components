@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Casoware\CommerceComponents\Modules\CheckoutBlocklist;
 
 use Casoware\CommerceComponents\Contracts\ModuleInterface;
+use Casoware\CommerceComponents\Settings\Recipients;
 use Casoware\CommerceComponents\Settings\Settings;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 
@@ -99,16 +100,15 @@ final class Module implements ModuleInterface {
 			),
 			'send_notifications'      => array(
 				'label'       => static fn (): string => __( 'Email notifications', 'casoware-commerce-components' ),
-				'description' => static fn (): string => __( 'Email store owners when a checkout is blocked. Every attempt is logged even while notifications are throttled.', 'casoware-commerce-components' ),
+				'description' => static fn (): string => __( 'Email the recipients below when a checkout is blocked. Every attempt is logged even while notifications are throttled.', 'casoware-commerce-components' ),
 				'type'        => 'checkbox',
 				'default'     => true,
 			),
 			'notification_recipients' => array(
 				'label'       => static fn (): string => __( 'Notification recipients', 'casoware-commerce-components' ),
-				'description' => static fn (): string => __( 'One email per line, or comma-separated. Leave blank to use the WordPress administration email.', 'casoware-commerce-components' ),
-				'type'        => 'textarea',
-				'rows'        => 3,
-				'default'     => '',
+				'description' => static fn (): string => __( 'Administrators and shop managers of this store. If nobody is selected, all administrators receive the email.', 'casoware-commerce-components' ),
+				'type'        => 'recipients',
+				'default'     => array( Recipients::ADMINISTRATORS ),
 			),
 			'notification_cooldown'   => array(
 				'label'       => static fn (): string => __( 'Notification cooldown', 'casoware-commerce-components' ),
@@ -237,11 +237,7 @@ final class Module implements ModuleInterface {
 			return;
 		}
 
-		$recipients = $this->notification_recipients( $module_settings['notification_recipients'] ?? '' );
-
-		if ( empty( $recipients ) && function_exists( 'get_option' ) ) {
-			$recipients = $this->notification_recipients( get_option( 'admin_email', '' ) );
-		}
+		$recipients = ( new Recipients() )->addresses( $module_settings['notification_recipients'] ?? array() );
 
 		if ( empty( $recipients ) ) {
 			return;
@@ -347,25 +343,6 @@ final class Module implements ModuleInterface {
 			'value'    => $this->clean_detail( $match['value'] ),
 			'ip'       => $this->clean_detail( $checkout_data['ip'] ?? '', 64 ),
 		);
-	}
-
-	/**
-	 * @return array<int, string>
-	 */
-	private function notification_recipients( mixed $value ): array {
-		$value      = is_scalar( $value ) ? (string) $value : '';
-		$candidates = preg_split( '/[\s,;]+/', $value );
-		$recipients = array();
-
-		foreach ( is_array( $candidates ) ? $candidates : array() as $candidate ) {
-			$email = sanitize_email( $candidate );
-
-			if ( '' !== $email && is_email( $email ) ) {
-				$recipients[] = $email;
-			}
-		}
-
-		return array_values( array_unique( $recipients ) );
 	}
 
 	private function clean_detail( mixed $value, int $maximum_length = 500 ): string {

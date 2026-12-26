@@ -6,6 +6,7 @@ namespace Casoware\CommerceComponents\Admin;
 
 use Casoware\CommerceComponents\Contracts\ModuleInterface;
 use Casoware\CommerceComponents\ModuleRegistry;
+use Casoware\CommerceComponents\Settings\Recipients;
 use Casoware\CommerceComponents\Settings\Settings;
 
 final class SettingsPage {
@@ -219,10 +220,18 @@ final class SettingsPage {
 		$id          = 'cwcomp-' . sanitize_key( $module_id . '-' . $key );
 		?>
 		<tr>
-			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
+			<th scope="row">
+				<?php if ( in_array( $type, array( 'country_list', 'recipients' ), true ) ) : ?>
+					<span id="<?php echo esc_attr( $id . '-label' ); ?>"><?php echo esc_html( $label ); ?></span>
+				<?php else : ?>
+					<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
+				<?php endif; ?>
+			</th>
 			<td>
 				<?php if ( 'country_list' === $type ) : ?>
 					<?php $this->render_country_list( $id, $name, $key, $field, $module_settings, $countries ); ?>
+				<?php elseif ( 'recipients' === $type ) : ?>
+					<?php $this->render_recipients( $id, $name, $value ); ?>
 				<?php elseif ( 'textarea' === $type ) : ?>
 					<textarea
 						class="large-text code"
@@ -315,6 +324,52 @@ final class SettingsPage {
 			array_map( static fn ( string $country ): array => array( 'label' => html_entity_decode( $country ) ), $countries ),
 			$states,
 			array_intersect_key( $current, $countries )
+		);
+	}
+
+	/**
+	 * @param array<int, string> $value
+	 */
+	private function render_recipients( string $id, string $name, array $value ): void {
+		$recipients = new Recipients();
+		$users      = $recipients->users();
+		$selected   = $recipients->match_users( $value, $users );
+		$entries    = array(
+			Recipients::ADMINISTRATORS => array(
+				'label' => __( 'All administrators', 'casoware-commerce-components' ),
+				'note'  => __( 'Including those added later', 'casoware-commerce-components' ),
+			),
+		);
+
+		foreach ( $users as $user_id => $user ) {
+			$role                         = in_array( 'administrator', $user->roles, true )
+				? __( 'Administrator', 'casoware-commerce-components' )
+				: __( 'Shop manager', 'casoware-commerce-components' );
+			$entries[ (string) $user_id ] = array(
+				'label' => $user->display_name,
+				'note'  => $role . ', ' . $user->user_email,
+			);
+		}
+
+		foreach ( $selected as $recipient ) {
+			if ( is_email( $recipient ) ) {
+				$entries[ $recipient ] = array(
+					'label' => $recipient,
+					'note'  => __( 'Other address', 'casoware-commerce-components' ),
+				);
+			}
+		}
+
+		// Without this, a form in which nobody is selected would not contain the setting at all.
+		printf( '<input type="hidden" name="%s" value="" />', esc_attr( $name ) );
+
+		( new SelectionTable() )->render(
+			$id,
+			$name,
+			__( 'Recipient', 'casoware-commerce-components' ),
+			$entries,
+			array(),
+			array_intersect_key( array_fill_keys( $selected, 'on' ), $entries )
 		);
 	}
 
