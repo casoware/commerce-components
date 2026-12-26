@@ -4,13 +4,13 @@ Carrier label printers often cannot print Chinese, Cyrillic, Arabic or accented 
 
 ## What the shopper sees
 
-When the shopper clicks **Place Order** and the shipping address contains other characters, the order is refused before payment. The message appears in the **Shipping address** step and names the fields to correct:
+A message under the field as soon as they type a character that is not allowed. It names the characters and disappears when they are gone. The order cannot be placed before that.
 
-![Shipping address step with an error naming first name, last name and city](images/address-characters-error.png)
+![Shipping address step with a message under first name, last name and city that names the characters](images/address-characters-error.png)
 
-What the shopper typed is never changed or converted. They correct the fields and place the order again.
+What the shopper typed is never changed, converted or cleared.
 
-An order sent straight to the Store API gets the same check and an HTTP 400 response.
+The server checks the address again before payment. An order sent straight to the Store API gets an HTTP 400 response that names the fields and the characters.
 
 ## Which fields are checked
 
@@ -36,10 +36,10 @@ Not checked: the billing address, email, phone and order notes. An order collect
 | **Enabled** | Turns the check on |
 | **Also allow accented Latin letters** | Accepts letters with accents as listed above. Default off. Turn it on only if your label software prints them; if you do, change the message too |
 | **Also allow curly apostrophes and quotes (’ ‘ “ ”)** | Accepts these four characters. Default on. The address is saved exactly as typed, so turn it off if your label software cannot print them; shoppers then have to type straight ones |
-| **Checkout message** | The text before the field names. Default: "Please enter your shipping address using English letters and numbers only. Our shipping labels cannot print other characters." |
+| **Checkout message** | The text before the characters. Default: "Please enter your shipping address using English letters and numbers only. Our shipping labels cannot print other characters." |
 
 ## Known limits
 
-- The error comes when the order is placed, not while typing, and appears above the address fields rather than under each one. WooCommerce has no server-side way to attach an error to one of its own address fields.
-- Text pasted from another app can contain invisible characters. If an address looks right but is refused, the shopper should delete the named field and type it again.
+- The message under the field is a small script on the checkout page. If a browser does not run it, the shopper sees the server's message after clicking **Place Order**.
+- Text pasted from another app can contain invisible characters. The message names them by code, such as `U+200B`. The shopper can delete the field and type it again.
 - Vietnamese letters with two marks, such as `ế`, are outside the allowed blocks even when accented letters are on. So are accents stored as separate characters.

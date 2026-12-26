@@ -3,7 +3,7 @@
 What each country on the [default lists](tax-id.md#settings) asks for, for ordinary parcels to consumers. Reviewed on **December 23, 2026**, for parcels sent from the United States.
 
 !!! warning "Rules change"
-    Several of these rules are from 2026. What your carrier requires today always wins over this page. Check with the carrier before you rely on an entry, and adjust the two country lists in the settings to match.
+    Several of these rules are from 2026. What your carrier requires today always wins over this page. Check with the carrier before you rely on an entry, and adjust the country list in the settings to match.
 
 How to read the **Needed** column:
 

@@ -12,7 +12,10 @@ Casoware Commerce Components is one WordPress plugin with internal modules. The 
 | `src/ModuleRegistry.php` | Holds module instances and boots the enabled ones once |
 | `src/Contracts/ModuleInterface.php` | The interface every module implements |
 | `src/Settings/Settings.php` | Defaults, reads, sanitizing and the Settings API registration |
-| `src/Admin/SettingsPage.php` | Server-rendered settings page |
+| `src/Settings/Recipients.php` | Email recipients: users who can be chosen, stored form and addresses |
+| `src/Admin/SettingsPage.php` | Menu and server-rendered settings page, one tab per module |
+| `src/Admin/SelectionTable.php` | Table with one form control per entry, used by the list settings |
+| `assets/` | Hand-written CSS and JavaScript, no build: `settings.*` for the settings page, `checkout-address.js` for Shipping Address Characters |
 | `src/Updater/GitHubReleaseUpdater.php` | WordPress updates from GitHub Releases |
 | `src/Modules/<Name>/` | One directory per module |
 | `tests/` | PHPUnit tests with WordPress and WooCommerce stubs in `tests/bootstrap.php` and `tests/Stubs/` |
@@ -63,7 +66,12 @@ Defaults live in each module's `settings_fields()`. `Settings` merges stored val
 | `number` | Integer; values below `min` or invalid values use the default, values above `max` are capped |
 | `text` | `sanitize_text_field()`; an empty value uses the default. `wide` makes the input full width |
 | `textarea` | `sanitize_textarea_field()`; may be empty |
-| `country_multi_select` | Uppercase, unique codes; on save, only codes known to WooCommerce. With `exclude`, codes already selected in the named field, which must be defined first, are removed |
+| `recipients` | A list of `administrators`, user IDs and email addresses; an empty list becomes `administrators`. A string is the text box of 0.4.0 and is split into addresses |
+| `country_list` | Uppercase, unique codes; on save, only codes known to WooCommerce. With `exclude`, codes already selected in the named field, which must be defined first, are removed. With `states`, one table edits several such lists: each key of `states` names the setting that holds the countries in that state, and those other settings carry `shown_in` |
+
+A tab submits only its own module. `Settings::sanitize()` puts the submitted keys over the stored settings, so the other modules keep theirs. A list with `states` is submitted as one state per country and split into the stored lists there.
+
+The settings page works without JavaScript. `assets/settings.js` adds the filter, range selection and bulk changes.
 
 Settings are read before `init`, when translations must not be loaded yet. Field labels and descriptions are therefore closures that only the settings page calls. For the same reason codes are compared with WooCommerce's translated country list only when saving. When the list is unavailable, only default and previously stored codes are accepted, so saving the page does not lose a selection.
 
@@ -119,11 +127,11 @@ Runs on `woocommerce_blocks_validate_location_address_fields`, the hook WooComme
 1. While the checkout request is validated, before an order exists. An error returns HTTP 400, and the Checkout Block shows it in its shipping address step.
 2. With the order's stored addresses before payment. This covers requests without a shipping address, for which WooCommerce uses the billing address. An error here also returns HTTP 400, but WooCommerce has already created the draft order; it stays unpaid and is cleaned up like any abandoned draft.
 
-- `Module` picks the fields, adds one error that names all fields at fault by their checkout labels, and skips local pickup.
+- `Module` picks the fields, adds one error that names all fields at fault by their checkout labels together with the rejected characters, and skips local pickup.
 - `CharacterMatcher` holds the allowed characters: a basic set, plus accented Latin letters and curly quotes when their settings allow them. It uses one Unicode-aware pattern without normalizing, so decomposed accents and look-alike letters are rejected.
 - `state` is skipped for countries with a state list, because WooCommerce stores a code there.
 
-WooCommerce validates its core address inputs in the browser without an extension point, so the module cannot mark a single input without custom JavaScript. Errors added through `woocommerce_store_api_cart_errors` would show up earlier, but they belong to the cart and would also appear on the cart page.
+WooCommerce validates its core address inputs in the browser without an extension point: a `pattern` attribute would apply to the billing address too, and its message could not name the characters. `assets/checkout-address.js` therefore watches the `wc/store/cart` data store and keeps an error for each field at fault in `wc/store/validation`, where WooCommerce shows it at the input and holds back the order. It reads and changes no DOM. The pattern, the field list, the pickup methods and the message come from PHP, so the rule exists once. It skips the same cases as the server check, and with **Force shipping to the customer billing address** it marks the billing inputs. The server check decides; the script is only an earlier message.
 
 ## Updates
 
@@ -143,4 +151,4 @@ The unit tests run without WordPress. They cover module state, settings, field r
 
 `.github/workflows/ci.yml` runs `composer check` on every supported PHP version and builds the zip. `.github/workflows/docs.yml` builds the documentation site and publishes it from `main`.
 
-`.github/workflows/release.yml` runs release-please on `main`. It keeps a release pull request open with the next version and changelog. Merging that pull request creates the tag and a draft GitHub Release (`draft` and `force-tag-creation` in `release-please-config.json`; the tag must exist at once, because release-please finds the previous release by it). The workflow then runs the checks on the tag, builds `casoware-commerce-components.zip` with `bin/build-zip.sh`, attaches it and publishes the release as the last step, so a release without a verified zip is never public. The script packages only `casoware-commerce-components.php`, `src/`, `readme.txt` and `LICENSE`. It fails if the header, the constant, the stable tag and the release version differ, if the requirements in the header and `readme.txt` differ, or if the zip contains anything else.
+`.github/workflows/release.yml` runs release-please on `main`. It keeps a release pull request open with the next version and changelog. Merging that pull request creates the tag and a draft GitHub Release (`draft` and `force-tag-creation` in `release-please-config.json`; the tag must exist at once, because release-please finds the previous release by it). The workflow then runs the checks on the tag, builds `casoware-commerce-components.zip` with `bin/build-zip.sh`, attaches it and publishes the release as the last step, so a release without a verified zip is never public. The script packages only `casoware-commerce-components.php`, `assets/`, `src/`, `readme.txt` and `LICENSE`. It fails if the header, the constant, the stable tag and the release version differ, if the requirements in the header and `readme.txt` differ, or if the zip contains anything else.

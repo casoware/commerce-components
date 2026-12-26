@@ -20,7 +20,7 @@ Each blocked attempt leaves two records. Both contain customer data: the matched
 
 - A warning under **WooCommerce → Status → Logs**, source `casoware-commerce-components-blocklist`.
 
-You also get an email, unless you turn that off.
+The recipients you chose also get an email, unless you turn that off.
 
 ## Settings
 
@@ -38,8 +38,8 @@ Rules are plain text, one per line. Lines starting with `#` are comments.
 | **Blocked names** | A name or part of one, compared with the billing name and with the shipping name, each on its own. Ignores case, accents, punctuation and extra spaces |
 | **Blocked IP addresses** | One IPv4 or IPv6 address, or a CIDR range such as `203.0.113.0/24` |
 | **Checkout message** | The text the shopper sees. Keep it general, so it does not help someone work around the rule |
-| **Email notifications** | Emails you about a blocked attempt. Default on |
-| **Notification recipients** | Who gets that email. Empty means the site's administration email |
+| **Email notifications** | Sends an email about a blocked attempt. Default on |
+| **Notification recipients** | Who gets that email: all administrators, or the administrators and shop managers you tick. Default: all administrators, also if nobody is ticked. An address from an earlier version that belongs to none of them is listed as "Other address"; once you untick it and save, it is gone |
 | **Notification cooldown** | Minutes between two emails, 1 to 1440. Default 15. The pause starts only after an email was sent, so a failed one is tried again at the next attempt. Order notes and logs are written for every attempt |
 
 ## Known limits

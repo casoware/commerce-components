@@ -41,31 +41,38 @@ await admin.click('#wp-submit');
 await admin.waitForURL('**/wp-admin/**');
 const plain = () =>
 	admin.addStyleTag({ content: '#wpadminbar,.notice,#wpfooter,.woocommerce-layout__header{display:none!important}' });
-const openSettings = async () => {
-	await admin.goto(`${base}/wp-admin/admin.php?page=casoware-commerce-components`);
+const openTab = async (id) => {
+	await admin.goto(`${base}/wp-admin/admin.php?page=casoware-commerce-components&tab=${id}`);
 	await plain();
 };
-const saveSettings = async () => {
+const saveTab = async (id) => {
 	await admin.click('#submit');
 	await admin.waitForURL('**settings-updated=true**');
-	await openSettings();
+	await openTab(id);
 };
-const module = (name) => admin.locator('.cwcomp-module').filter({ has: admin.locator('h2', { hasText: name }) });
-const enable = (id) => admin.check(`input[type="checkbox"][name="cwcomp_settings[modules][${id}]"]`);
-const setting = (id, key) => admin.locator(`[name="cwcomp_settings[settings][${id}][${key}]"]`).last();
+const form = admin.locator('.cwcomp-module');
+const setting = (key) => admin.locator(`[name$="[${key}]"]`).last();
 
-await openSettings();
 for (const id of ['dummy_shipping_postcode', 'checkout_blocklist', 'shipping_address_characters']) {
-	await enable(id);
+	await openTab(id);
+	await admin.check('.cwcomp-toggle input');
+	if (id === 'checkout_blocklist') {
+		await setting('blocked_emails').fill('# Repeated chargebacks\nblocked@example.com\n@blocked.example');
+		await setting('blocked_addresses').fill('742 Invented Street');
+	}
+	await saveTab(id);
 }
-await setting('checkout_blocklist', 'blocked_emails').fill('# Repeated chargebacks\nblocked@example.com\n@blocked.example');
-await setting('checkout_blocklist', 'blocked_addresses').fill('742 Invented Street');
-await saveSettings();
-await shoot(admin, 'settings-page', [admin.locator('#toplevel_page_woocommerce'), admin.locator('.wrap h1'), module('Recipient Customs Tax ID')], 0);
-await shoot(admin, 'settings-tax-id', [module('Recipient Customs Tax ID')]);
-await shoot(admin, 'settings-dummy-postcode', [module('Dummy Shipping Postcode')]);
-await shoot(admin, 'settings-blocklist', [module('Normalized Checkout Blocklist')]);
-await shoot(admin, 'settings-address-characters', [module('Shipping Address Characters')]);
+await openTab('recipient_tax_id');
+await shoot(admin, 'settings-page', [admin.locator('#toplevel_page_casoware'), admin.locator('.wrap h1'), admin.locator('.nav-tab').last(), form], 0);
+await admin.check('.cwcomp-list-only');
+await shoot(admin, 'settings-tax-id', [form]);
+await openTab('dummy_shipping_postcode');
+await admin.check('.cwcomp-list-only');
+await shoot(admin, 'settings-dummy-postcode', [form]);
+await openTab('checkout_blocklist');
+await shoot(admin, 'settings-blocklist', [form]);
+await openTab('shipping_address_characters');
+await shoot(admin, 'settings-address-characters', [form]);
 
 // Shopper.
 const states = { US: 'Illinois', MX: 'Jalisco' };
@@ -128,8 +135,7 @@ await shoot(admin, 'blocklist-order-note', [admin.locator('#woocommerce-order-no
 
 // Address that a label cannot print.
 shop = await checkout({ ...us, first: 'Алекс', last: 'Пример', city: 'Спрингфилд' });
-await placeOrder(shop);
-await shop.getByText('Please check: First name').first().waitFor();
+await shop.getByText('Not accepted:').first().waitFor();
 await shoot(shop, 'address-characters-error', [step(shop, '#shipping-address_1')]);
 
 await browser.close();

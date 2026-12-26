@@ -15,10 +15,8 @@ The shopper sees shipping options where there were none before. The address they
 | Setting | What it does |
 |---|---|
 | **Enabled** | Turns the replacement on |
-| **Destinations** | Countries whose rate lookups use the fallback postcode. Default: Hong Kong, Jamaica, Panama, Qatar, United Arab Emirates |
+| **Destinations** | Countries whose rate lookups use the fallback postcode. Default: Hong Kong, Jamaica, Panama, Qatar, United Arab Emirates. [How to use the list](index.md#choosing-from-a-list) |
 | **Fallback postcode** | The postcode passed to shipping methods. Default `00000` |
-
-To change the list, hold ++ctrl++ (++cmd++ on a Mac) and click countries. A click without the key replaces the whole selection. The line under the list shows what is saved.
 
 ## Known limits
 

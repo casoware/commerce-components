@@ -19,7 +19,7 @@ Casoware Commerce Components contains four modules, each enabled and configured 
 * Recipient Customs Tax ID: collects a customs or tax identifier, required for some shipping destinations and optional for others. Enabled by default.
 * Dummy Shipping Postcode: uses a fallback postcode for shipping-rate lookups to configured countries.
 * Normalized Checkout Blocklist: rejects orders that match email, address, phone, name or IP rules.
-* Shipping Address Characters: rejects shipping addresses with characters that carrier labels cannot print, and tells the shopper which fields to retype.
+* Shipping Address Characters: rejects shipping addresses with characters that carrier labels cannot print, and shows the shopper which ones while they type.
 
 Casoware Commerce Components requires WooCommerce 11.3 or newer. It supports the Checkout Block, the Store API and High-Performance Order Storage. Classic shortcode checkout is not supported.
 

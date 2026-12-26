@@ -11,9 +11,23 @@ Casoware Commerce Components is one WordPress plugin with four checkout and orde
 
 ## Where the settings are
 
-All modules are on one page, **Casoware → Commerce Components**. Tick **Enabled** for the modules you want and click **Save Changes** at the bottom. Saving needs the `manage_woocommerce` capability, which administrators and shop managers have.
+Go to **Casoware → Commerce Components**. Each module has its own tab, which shows whether the module is on. Switch **Enabled** on or off, change the settings below it and click **Save Changes**. That saves only the open tab. The settings of a module that is off are dimmed but can still be changed.
 
-![Commerce Components page under the WooCommerce menu, showing the Recipient Customs Tax ID module](images/settings-page.png)
+Saving needs the `manage_woocommerce` capability, which administrators and shop managers have.
+
+![Commerce Components page in the Casoware menu, with one tab per module and the Recipient Customs Tax ID tab open](images/settings-page.png)
+
+## Choosing from a list
+
+Countries and email recipients are chosen in a table with one row per entry.
+
+- **Filter by name or code** narrows the table, for example `mex` or `MX`. **Show only selected** hides every row that is off.
+- To change several rows at once, tick them. Click one row, then ++shift++-click another to tick everything between them. Where a row has more than two states, choose one next to **Set ticked to** and click **Apply**. Rows stay ticked while you change the filter.
+- The line under the table counts the rows in each state.
+
+Nothing is stored until you click **Save Changes**.
+
+## Without WooCommerce
 
 If WooCommerce is inactive, the page stays reachable and no module runs.
 

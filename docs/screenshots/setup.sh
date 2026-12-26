@@ -29,6 +29,9 @@ wc() { wp wc "$@" --user=demo; }
 wc payment_gateway update cod --enabled=true
 wc shipping_zone_method create 0 --method_id=flat_rate --settings='{"cost":"12.00"}'
 
+wp user update demo --display_name='Alex Example'
+wp user create sam sam@example.com --role=shop_manager --display_name='Sam Example' --porcelain
+
 wc product create --name='Ceramic Mug' --slug=ceramic-mug --regular_price=18
 wc product create --name='Linen Tea Towel' --slug=linen-tea-towel --regular_price=14
 

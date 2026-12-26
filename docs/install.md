@@ -5,7 +5,7 @@
 1. Download `casoware-commerce-components.zip` from the [latest release](https://github.com/casoware/commerce-components/releases/latest). Use that file, not GitHub's "Source code" archives.
 2. In WordPress, go to **Plugins → Add Plugin → Upload Plugin**, choose the zip and install it.
 3. Activate **Casoware Commerce Components**.
-4. Go to **Casoware → Commerce Components**. [Recipient Customs Tax ID](tax-id.md) is already on; check its country lists. The other modules are off.
+4. Go to **Casoware → Commerce Components**. [Recipient Customs Tax ID](tax-id.md) is already on; check its country list. The other modules are off.
 
 ## Update
 
@@ -18,6 +18,11 @@ The plugin checks its GitHub releases through WordPress's own update system. A n
 - The requests to GitHub contain the plugin name and version. They do not contain your site's address.
 
 You can also upload a newer zip the way you installed the first one and choose **Replace current with uploaded**. Settings and order data are kept.
+
+### Changes in 0.5.0
+
+- The settings moved from the WooCommerce menu to **Casoware → Commerce Components**, with one tab per module. All settings are kept.
+- Blocked-checkout emails go to users you choose instead of typed addresses. An address you had entered selects the administrator or shop manager it belongs to; any other address stays in the list as "Other address" and keeps receiving the email. If the box was empty, all administrators and the site's administration email receive it.
 
 ### Changes in 0.4.0
 

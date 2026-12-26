@@ -39,7 +39,11 @@ The checkout field is rendered by WooCommerce, so also try changes to it in a re
 - PHP 8.3+, WordPress 7.0+, WooCommerce 11.3+. Declare only what is supported and tested: HPOS (`custom_order_tables`) and Cart and Checkout Blocks. Classic shortcode checkout is not supported; do not build a second implementation for it.
 - When WooCommerce is missing or too old: no fatal error, no modules booted, an admin notice, settings still reachable. No polyfills for WooCommerce APIs.
 - Native APIs first: WooCommerce CRUD (`wc_get_order()`, never `wp_posts` or `wp_postmeta` for orders), Blocks and Store API over DOM manipulation, the Settings API over custom POST handlers, documented hooks over output surgery. Check the current WooCommerce API before inventing a workaround.
-- Zero runtime dependencies. The admin page is plain WordPress HTML and CSS with no JavaScript build.
+- Zero runtime dependencies. No JavaScript or CSS build: files in `assets/` ship as written. The settings page must save without JavaScript; scripts only add convenience.
+
+### Admin menu
+
+All Casoware plugins share one top-level menu, slug `casoware`. Each registers it on `admin_menu` priority 9 only if it does not exist yet, with the same title, icon and position, and adds exactly one entry on priority 10. This plugin's entry is **Commerce Components**, position 1. Further screens are tabs inside the page.
 
 ### Modules and settings
 
@@ -58,7 +62,7 @@ The checkout field is rendered by WooCommerce, so also try changes to it in a re
 
 - **Recipient Customs Tax ID**: the field's `location` is `order` (never `address`), one value per order, driven by the **shipping** country through WooCommerce's conditional JSON Schema (`required` and `hidden`). There are two country lists: required, and optional (shown but may be empty). A country on both is required. The field is shown only when the order ships: never for virtual-only carts or orders collected entirely by local pickup; a split order with one shipped package ships. Customer pages and emails show a masked value unless `show_full_value` is on; staff, the REST API and `get_meta()` always get the stored value, and the checkout is never masked, because a masked value there would be saved. Never emit an empty `enum`. The defaults follow `docs/tax-id-countries.md`; change both together. No DOM selectors, custom JavaScript or duplicate validation, and no country-specific format checks. The input attribute is camelCase `maxLength`. Read the value through WooCommerce's `CheckoutFields` service, not the raw meta key, and do not copy it into other meta.
 - **Checkout Blocklist**: logging and notification failures must never change the checkout decision, and the customer message must not reveal which rule matched.
-- **Shipping Address Characters**: checks only fields printed on a label, only in the shipping address, and only through `woocommerce_blocks_validate_location_address_fields`. Never change, normalize or transliterate what the shopper typed. The error names the fields at fault. Curly apostrophes and quotes have their own setting, on by default. Use Unicode-aware patterns only; invalid UTF-8 counts as not printable.
+- **Shipping Address Characters**: checks only fields printed on a label, and only in the shipping address. `woocommerce_blocks_validate_location_address_fields` decides on the server; `assets/checkout-address.js` shows the same result at the field while the shopper types. That script is the only custom JavaScript on the storefront, uses WooCommerce's data stores and no DOM selectors, and gets its pattern from `CharacterMatcher`. Never change, normalize or transliterate what the shopper typed. The error names the characters and, on the server, the fields at fault. Curly apostrophes and quotes have their own setting, on by default. Use Unicode-aware patterns only; invalid UTF-8 counts as not printable.
 
 ## Names that must not change
 
