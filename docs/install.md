@@ -5,7 +5,7 @@
 1. Download `casoware-commerce-components.zip` from the [latest release](https://github.com/casoware/commerce-components/releases/latest). Use that file, not GitHub's "Source code" archives.
 2. In WordPress, go to **Plugins → Add Plugin → Upload Plugin**, choose the zip and install it.
 3. Activate **Casoware Commerce Components**.
-4. Go to **WooCommerce → Commerce Components**. [Recipient Customs Tax ID](tax-id.md) is already on; check its country lists. The other modules are off.
+4. Go to **Casoware → Commerce Components**. [Recipient Customs Tax ID](tax-id.md) is already on; check its country lists. The other modules are off.
 
 ## Update
 

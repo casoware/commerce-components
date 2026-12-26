@@ -10,6 +10,13 @@ use Casoware\CommerceComponents\Settings\Settings;
 final class SettingsPage {
 	private const PAGE_SLUG = 'casoware-commerce-components';
 
+	private const MENU_SLUG = 'casoware';
+
+	/**
+	 * The Casoware symbol in one color.
+	 */
+	private const MENU_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="black" fill-rule="evenodd" d="M18.5 0H81.5A18.5 18.5 0 0 1 100 18.5V81.5A18.5 18.5 0 0 1 81.5 100H18.5A18.5 18.5 0 0 1 0 81.5V18.5A18.5 18.5 0 0 1 18.5 0ZM18.5 9H81.5A9.5 9.5 0 0 1 91 18.5V81.5A9.5 9.5 0 0 1 81.5 91H18.5A9.5 9.5 0 0 1 9 81.5V18.5A9.5 9.5 0 0 1 18.5 9Z"/><path fill="black" d="M8 45H23V55H8ZM45 77H55V92H45ZM69.80 30.20A28 28 0 1 0 69.80 69.80L58.49 58.49A12 12 0 1 1 58.49 41.51Z"/></svg>';
+
 	private const DOCS_URL = 'https://casoware.github.io/commerce-components/';
 
 	private ModuleRegistry $registry;
@@ -22,6 +29,7 @@ final class SettingsPage {
 	}
 
 	public function register(): void {
+		add_action( 'admin_menu', array( $this, 'add_shared_menu' ), 9 );
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( CWCOMP_FILE ), array( $this, 'add_action_links' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
@@ -32,11 +40,9 @@ final class SettingsPage {
 	 * @return array<int|string, string>
 	 */
 	public function add_action_links( array $links ): array {
-		// The menu sits under WooCommerce, or under Settings without it.
-		$page = ( defined( 'WC_VERSION' ) ? 'admin.php' : 'options-general.php' ) . '?page=' . self::PAGE_SLUG;
 		$link = sprintf(
 			'<a href="%s">%s</a>',
-			esc_url( admin_url( $page ) ),
+			esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ),
 			esc_html__( 'Settings', 'casoware-commerce-components' )
 		);
 
@@ -62,28 +68,38 @@ final class SettingsPage {
 		return $links;
 	}
 
-	public function add_menu(): void {
-		if ( defined( 'WC_VERSION' ) && function_exists( 'add_submenu_page' ) ) {
-			add_submenu_page(
-				'woocommerce',
-				__( 'Casoware Commerce Components', 'casoware-commerce-components' ),
-				__( 'Commerce Components', 'casoware-commerce-components' ),
-				$this->capability(),
-				self::PAGE_SLUG,
-				array( $this, 'render' )
-			);
+	/**
+	 * The Casoware plugins share one top-level menu. Whichever loads first adds it.
+	 */
+	public function add_shared_menu(): void {
+		if ( isset( $GLOBALS['admin_page_hooks'][ self::MENU_SLUG ] ) ) {
 			return;
 		}
 
-		if ( function_exists( 'add_options_page' ) ) {
-			add_options_page(
-				__( 'Casoware Commerce Components', 'casoware-commerce-components' ),
-				__( 'Commerce Components', 'casoware-commerce-components' ),
-				$this->capability(),
-				self::PAGE_SLUG,
-				array( $this, 'render' )
-			);
-		}
+		add_menu_page(
+			'Casoware',
+			'Casoware',
+			'manage_woocommerce', // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Added by WooCommerce.
+			self::MENU_SLUG,
+			'',
+			'data:image/svg+xml;base64,' . base64_encode( self::MENU_ICON ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- WordPress colors only base64 icons.
+			'55.4' // Directly above WooCommerce.
+		);
+	}
+
+	public function add_menu(): void {
+		add_submenu_page(
+			self::MENU_SLUG,
+			__( 'Casoware Commerce Components', 'casoware-commerce-components' ),
+			__( 'Commerce Components', 'casoware-commerce-components' ),
+			$this->capability(),
+			self::PAGE_SLUG,
+			array( $this, 'render' ),
+			1
+		);
+
+		// WordPress repeats the top-level item as its own first child.
+		remove_submenu_page( self::MENU_SLUG, self::MENU_SLUG );
 	}
 
 	public function render(): void {
@@ -96,12 +112,7 @@ final class SettingsPage {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Casoware Commerce Components', 'casoware-commerce-components' ); ?></h1>
 			<p><?php esc_html_e( 'Checkout and order components for WooCommerce. Each one is switched on and configured separately.', 'casoware-commerce-components' ); ?></p>
-			<?php
-			// WordPress prints the save notice by itself only on pages under Settings.
-			if ( defined( 'WC_VERSION' ) ) {
-				settings_errors();
-			}
-			?>
+			<?php settings_errors(); // WordPress prints the save notice by itself only on pages under Settings. ?>
 
 			<form action="options.php" method="post">
 				<?php settings_fields( Settings::OPTION_GROUP ); ?>

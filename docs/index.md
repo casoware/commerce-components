@@ -11,11 +11,11 @@ Casoware Commerce Components is one WordPress plugin with four checkout and orde
 
 ## Where the settings are
 
-All modules are on one page, **WooCommerce → Commerce Components**. Tick **Enabled** for the modules you want and click **Save Changes** at the bottom. Saving needs the `manage_woocommerce` capability, which administrators and shop managers have.
+All modules are on one page, **Casoware → Commerce Components**. Tick **Enabled** for the modules you want and click **Save Changes** at the bottom. Saving needs the `manage_woocommerce` capability, which administrators and shop managers have.
 
 ![Commerce Components page under the WooCommerce menu, showing the Recipient Customs Tax ID module](images/settings-page.png)
 
-If WooCommerce is inactive, the page moves to **Settings → Commerce Components** and no module runs.
+If WooCommerce is inactive, the page stays reachable and no module runs.
 
 ## Requirements
 

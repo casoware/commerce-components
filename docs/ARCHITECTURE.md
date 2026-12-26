@@ -29,7 +29,7 @@ Casoware Commerce Components is one WordPress plugin with internal modules. The 
    - `admin_notices`: explains a missing or too-old WooCommerce.
 4. The line marked `GITHUB UPDATER` in the main file registers the updater.
 
-Without a supported WooCommerce version no module boots, and nothing fails. The settings page is under **WooCommerce → Commerce Components** while WooCommerce is active and under **Settings → Commerce Components** otherwise.
+Without a supported WooCommerce version no module boots, and nothing fails. The settings page stays at **Casoware → Commerce Components**. The top-level **Casoware** menu (slug `casoware`, position 55.4) is shared by all Casoware plugins: the first one to load adds it on `admin_menu` priority 9, and each adds one entry on priority 10.
 
 Activation creates the settings option with its defaults if it does not exist. Deactivation and uninstall delete nothing.
 

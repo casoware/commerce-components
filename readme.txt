@@ -14,7 +14,7 @@ Checkout and order components for WooCommerce: recipient tax ID, placeholder pos
 
 == Description ==
 
-Casoware Commerce Components contains four modules, each enabled and configured separately under WooCommerce > Commerce Components:
+Casoware Commerce Components contains four modules, each enabled and configured separately under Casoware > Commerce Components:
 
 * Recipient Customs Tax ID: collects a customs or tax identifier, required for some shipping destinations and optional for others. Enabled by default.
 * Dummy Shipping Postcode: uses a fallback postcode for shipping-rate lookups to configured countries.
@@ -30,7 +30,7 @@ Documentation: https://casoware.github.io/commerce-components/
 1. Download `casoware-commerce-components.zip` from the latest release at https://github.com/casoware/commerce-components/releases.
 2. In WordPress, go to Plugins > Add Plugin > Upload Plugin.
 3. Select the ZIP, install it, and activate Casoware Commerce Components.
-4. Configure the modules under WooCommerce > Commerce Components.
+4. Configure the modules under Casoware > Commerce Components.
 
 == Updates ==
 

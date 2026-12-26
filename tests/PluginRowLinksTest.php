@@ -39,25 +39,10 @@ final class PluginRowLinksTest extends TestCase {
 		$this->assertArrayHasKey( 'plugin_action_links_' . self::PLUGIN, $GLOBALS['cwcomp_test_filters'] );
 		$this->assertSame(
 			array(
-				'settings'   => '<a href="https://example.com/wp-admin/options-general.php?page=casoware-commerce-components">Settings</a>',
+				'settings'   => '<a href="https://example.com/wp-admin/admin.php?page=casoware-commerce-components">Settings</a>',
 				'deactivate' => 'Deactivate',
 			),
 			$page->add_action_links( array( 'deactivate' => 'Deactivate' ) )
-		);
-	}
-
-	/**
-	 * A separate process, because WC_VERSION cannot be undefined again.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
-	public function test_settings_link_points_under_woocommerce_when_it_is_active(): void {
-		define( 'WC_VERSION', '11.3.0' );
-
-		$this->assertSame(
-			array( 'settings' => '<a href="https://example.com/wp-admin/admin.php?page=casoware-commerce-components">Settings</a>' ),
-			$this->page()->add_action_links( array() )
 		);
 	}
 
