@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/casoware/commerce-components/compare/v0.3.2...v0.4.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* WordPress 7.0 and WooCommerce 11.3 are now the minimum. Update WooCommerce before the plugin: with an older version no module runs.
+
+### Features
+
+* require WooCommerce 11.3 ([5cf3914](https://github.com/casoware/commerce-components/commit/5cf39147d55d61debb5d6ffe0303b7d13f964789))
+
 ## [0.3.2](https://github.com/casoware/commerce-components/compare/v0.3.1...v0.3.2) (2026-12-26)
 
 
