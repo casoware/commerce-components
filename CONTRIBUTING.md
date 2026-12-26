@@ -43,7 +43,7 @@ The checkout field is rendered by WooCommerce, so also try changes to it in a re
 
 ### Admin menu
 
-All Casoware plugins share one top-level menu, slug `casoware`. Each registers it on `admin_menu` priority 9 only if it does not exist yet, with the same title, icon and position, and adds exactly one entry on priority 10. This plugin's entry is **Commerce Components**, position 1. Further screens are tabs inside the page.
+All Casoware plugins share one top-level menu, slug `casoware`. Each registers it on `admin_menu` priority 9 only if it does not exist yet, with the same title, icon and position, adds exactly one entry on priority 10, and on priority 999 removes the menu if it has no entry for the current user. This plugin's entry is **Commerce Components**, position 1. Further screens are tabs inside the page.
 
 ### Modules and settings
 

@@ -35,6 +35,7 @@ final class SettingsPage {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_shared_menu' ), 9 );
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_action( 'admin_menu', array( $this, 'remove_empty_shared_menu' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( CWCOMP_FILE ), array( $this, 'add_action_links' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
@@ -105,6 +106,15 @@ final class SettingsPage {
 
 		// WordPress repeats the top-level item as its own first child.
 		remove_submenu_page( self::MENU_SLUG, self::MENU_SLUG );
+	}
+
+	/**
+	 * A user who can open none of the entries sees no shared menu.
+	 */
+	public function remove_empty_shared_menu(): void {
+		if ( empty( $GLOBALS['submenu'][ self::MENU_SLUG ] ) ) {
+			remove_menu_page( self::MENU_SLUG );
+		}
 	}
 
 	public function enqueue_assets( string $hook_suffix ): void {
