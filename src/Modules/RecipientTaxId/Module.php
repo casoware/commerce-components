@@ -240,8 +240,27 @@ final class Module implements ModuleInterface {
 		return array(
 			'cart'     => array(
 				'properties' => array(
-					'needs_shipping'     => array( 'const' => true ),
-					'prefers_collection' => array( 'const' => false ),
+					'needs_shipping' => array( 'const' => true ),
+				),
+				// prefers_collection is true as soon as one package is picked up. A split order still ships
+				// when another package has a rate that is not a pickup rate.
+				'anyOf'      => array(
+					array(
+						'properties' => array(
+							'prefers_collection' => array( 'const' => false ),
+						),
+					),
+					array(
+						'properties' => array(
+							'shipping_rates' => array(
+								'type'     => 'array',
+								'minItems' => 2,
+								'contains' => array(
+									'not' => array( 'pattern' => '^(local_pickup|pickup_location)(:|$)' ),
+								),
+							),
+						),
+					),
 				),
 			),
 			'customer' => array(

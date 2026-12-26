@@ -12,7 +12,7 @@ One text field in the **Additional order information** step of the Checkout bloc
 | Optional destinations | Shown, marked "(optional)". The order can be placed with or without it |
 | Neither list | Not shown |
 
-The field is also not shown, and not required, when nothing is shipped: the cart holds only virtual products, or the shopper chose local pickup. WooCommerce 9.9 cannot hide the field in these cases; there it is shown as optional.
+The field is also not shown, and not required, when nothing is shipped: the cart holds only virtual products, or the shopper collects the whole order by local pickup. If one part is collected and another is shipped, the table above applies. WooCommerce 9.9 cannot hide the field in these cases; there it is shown as optional.
 
 Shipping to Mexico, a required destination, after clicking **Place Order** with the field empty:
 

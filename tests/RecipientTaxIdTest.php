@@ -31,14 +31,24 @@ final class RecipientTaxIdTest extends TestCase {
 	}
 
 	public function test_the_field_applies_only_to_orders_that_are_shipped(): void {
-		$args    = ( new Module() )->registration_args( $this->settings() );
-		$shipped = array(
-			'needs_shipping'     => array( 'const' => true ),
-			'prefers_collection' => array( 'const' => false ),
-		);
+		$args = ( new Module() )->registration_args( $this->settings() );
+		$cart = $args['required']['cart'];
 
-		$this->assertSame( $shipped, $args['required']['cart']['properties'] );
-		$this->assertSame( $shipped, $args['hidden']['not']['properties']['cart']['properties'] );
+		$this->assertSame( array( 'needs_shipping' => array( 'const' => true ) ), $cart['properties'] );
+		$this->assertSame( array( 'prefers_collection' => array( 'const' => false ) ), $cart['anyOf'][0]['properties'] );
+		$this->assertSame( $cart, $args['hidden']['not']['properties']['cart'] );
+	}
+
+	public function test_a_split_order_with_a_shipped_package_counts_as_shipped(): void {
+		$args   = ( new Module() )->registration_args( $this->settings() );
+		$rates  = $args['required']['cart']['anyOf'][1]['properties']['shipping_rates'];
+		$pickup = '/' . $rates['contains']['not']['pattern'] . '/';
+
+		// Two or more packages, at least one of them with a rate that is not a pickup rate.
+		$this->assertSame( 2, $rates['minItems'] );
+		$this->assertMatchesRegularExpression( $pickup, 'local_pickup:2' );
+		$this->assertMatchesRegularExpression( $pickup, 'pickup_location:0' );
+		$this->assertDoesNotMatchRegularExpression( $pickup, 'flat_rate:1' );
 	}
 
 	/**
