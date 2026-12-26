@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.5.0](https://github.com/casoware/commerce-components/compare/v0.4.0...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* choose countries in a filterable table ([b43c80d](https://github.com/casoware/commerce-components/commit/b43c80db8c3f0a8ea3d4d4c1d2611ebeb6e66780))
+* choose who receives the blocked checkout email ([365a5f1](https://github.com/casoware/commerce-components/commit/365a5f10f0c3939ec01d7b1d7d17bfe06e356356))
+* give every component its own settings tab ([76c8e85](https://github.com/casoware/commerce-components/commit/76c8e85abfcfe4d4b83511656c32449e33229aa7))
+* hide the Casoware menu when a user can open none of its entries ([20a3207](https://github.com/casoware/commerce-components/commit/20a32073c6c5571574d1d35c8f5e8ca8a2bbc7a7))
+* move the settings page to the shared Casoware menu ([c93f6dd](https://github.com/casoware/commerce-components/commit/c93f6dd8295e8fbffd164d2f528697f504506e9c))
+* show rejected address characters while the shopper types ([3fc6b44](https://github.com/casoware/commerce-components/commit/3fc6b44b2b97d33410ecd6e2c3d5007f069a09f6))
+
+
+### Bug Fixes
+
+* **tax-id:** require the tax ID when the shipping rate is only known at checkout ([f458faf](https://github.com/casoware/commerce-components/commit/f458faf4d341e9e9e6f571b7b158c91637b7f6a5))
+
+
+### Documentation
+
+* describe the new settings page and the live address check ([0399aa3](https://github.com/casoware/commerce-components/commit/0399aa3bbeeb39f7f7736977fa6345f92eaad857))
+* update the screenshots for 0.5.0 ([fb7fa4f](https://github.com/casoware/commerce-components/commit/fb7fa4ff32f56d77c4e39d21355b2fe1be1aef99))
+
 ## [0.4.0](https://github.com/casoware/commerce-components/compare/v0.3.2...v0.4.0) (2026-12-26)
 
 
