@@ -48,7 +48,7 @@ final class GitHubReleaseUpdaterTest extends TestCase {
 		);
 	}
 
-	public function test_requirements_come_from_the_offered_release_or_are_not_claimed(): void {
+	public function test_requirements_come_from_the_offered_release(): void {
 		$details = static fn (): object => GitHubReleaseUpdater::filter_plugin_information(
 			false,
 			'plugin_information',
@@ -59,21 +59,40 @@ final class GitHubReleaseUpdaterTest extends TestCase {
 		$this->mock_readme( '0.0.2' );
 		$this->assertSame( '8.9', $details()->requires_php );
 		$this->assertSame( '8.1', $details()->requires );
+	}
 
-		// The readme of another version, then none at all.
-		foreach ( array( '0.0.1', null ) as $version ) {
+	public function test_a_release_is_withheld_until_its_requirements_are_known(): void {
+		$offer = static fn (): array|false => GitHubReleaseUpdater::filter_update(
+			false,
+			array( 'UpdateURI' => 'https://github.com/casoware/commerce-components' ),
+			'casoware-commerce-components/casoware-commerce-components.php',
+			array()
+		);
+
+		$this->mock_release_response();
+
+		// No readme, the readme of another version, and one that does not state the PHP version.
+		foreach ( array( array( null, '8.9' ), array( '0.0.1', '8.9' ), array( '0.0.2', '' ) ) as $readme ) {
 			$GLOBALS['cwcomp_test_transients'] = array();
-			$this->mock_readme( $version );
+			$this->mock_readme( ...$readme );
 
-			$this->assertSame( '0.0.2', $details()->version );
-			$this->assertObjectNotHasProperty( 'requires_php', $details() );
-			$this->assertObjectNotHasProperty( 'requires', $details() );
-			$this->assertObjectNotHasProperty( 'tested', $details() );
+			$this->assertFalse( $offer() );
+			$this->assertSame( 15 * MINUTE_IN_SECONDS, $GLOBALS['cwcomp_test_transient_expirations']['cwcomp_github_release'] );
 		}
+
+		// A release cached by an earlier version of the plugin, without requirements, is looked up again.
+		$GLOBALS['cwcomp_test_transients']['cwcomp_github_release'] = array(
+			'version'  => '0.0.2',
+			'package'  => 'https://example.com/plugin.zip',
+			'html_url' => 'https://example.com/',
+		);
+		$this->mock_readme( '0.0.2' );
+		$this->assertSame( '8.9', $offer()['requires_php'] ?? null );
 	}
 
 	public function test_plugin_information_filter_returns_release_details(): void {
 		$this->mock_release_response();
+		$this->mock_readme( '0.0.2' );
 
 		$info = GitHubReleaseUpdater::filter_plugin_information(
 			false,
@@ -117,10 +136,10 @@ final class GitHubReleaseUpdaterTest extends TestCase {
 		$this->assertSame( array(), $GLOBALS['cwcomp_test_last_http_request'] );
 	}
 
-	private function mock_readme( ?string $stable_tag ): void {
+	private function mock_readme( ?string $stable_tag, string $requires_php = '8.9' ): void {
 		$GLOBALS['cwcomp_test_http_responses']['https://raw.githubusercontent.com/casoware/commerce-components/v0.0.2/readme.txt'] = array(
 			'response' => array( 'code' => null === $stable_tag ? 404 : 200 ),
-			'body'     => "=== Example ===\nRequires at least: 8.1\nTested up to: 8.4\nRequires PHP: 8.9\nStable tag: {$stable_tag}\n\n== Description ==\n",
+			'body'     => "=== Example ===\nRequires at least: 8.1\nTested up to: 8.4\nRequires PHP: {$requires_php}\nStable tag: {$stable_tag}\n\n== Description ==\n",
 		);
 	}
 

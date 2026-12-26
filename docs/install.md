@@ -12,7 +12,7 @@
 The plugin checks its GitHub releases through WordPress's own update system. A new version appears on the **Plugins** and **Dashboard → Updates** screens and installs with **Update now**. Auto-updates can be turned on as for any other plugin.
 
 - Drafts and prereleases are ignored.
-- The PHP and WordPress versions shown with an update are those the new version needs. If they cannot be read, none are shown; WordPress still refuses to install a version that your site cannot run.
+- The PHP and WordPress versions shown with an update are those the new version needs. If they cannot be read, the update is not offered until a later check finds them.
 - A successful check is cached for one hour, a failed one for 15 minutes.
 - If GitHub cannot be reached, that check is skipped. The store is not affected.
 - The requests to GitHub contain the plugin name and version. They do not contain your site's address.

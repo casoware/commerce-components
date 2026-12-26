@@ -122,7 +122,7 @@ final class GitHubReleaseUpdater {
 	private static function latest_release(): ?array {
 		$cached = get_site_transient( self::CACHE_KEY );
 
-		if ( is_array( $cached ) && isset( $cached['version'], $cached['package'], $cached['html_url'] ) ) {
+		if ( is_array( $cached ) && isset( $cached['version'], $cached['package'], $cached['html_url'], $cached['requires'], $cached['requires_php'] ) ) {
 			return $cached;
 		}
 
@@ -163,7 +163,14 @@ final class GitHubReleaseUpdater {
 		}
 
 		$requirements = self::release_requirements( (string) $data['tag_name'], $version );
-		$release      = array_merge(
+
+		// WordPress's automatic updater skips its PHP check when an update does not state a requirement.
+		if ( ! isset( $requirements['requires'], $requirements['requires_php'] ) ) {
+			set_site_transient( self::CACHE_KEY, 'unavailable', 15 * MINUTE_IN_SECONDS );
+			return null;
+		}
+
+		$release = array_merge(
 			array(
 				'version'      => $version,
 				'package'      => $package,
@@ -173,7 +180,7 @@ final class GitHubReleaseUpdater {
 			$requirements
 		);
 
-		set_site_transient( self::CACHE_KEY, $release, array() === $requirements ? 15 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS );
+		set_site_transient( self::CACHE_KEY, $release, HOUR_IN_SECONDS );
 
 		return $release;
 	}
@@ -181,9 +188,8 @@ final class GitHubReleaseUpdater {
 	/**
 	 * Read what the release itself requires, from the readme.txt at its tag.
 	 *
-	 * The installed copy knows only its own requirements. If the file cannot be read or belongs to
-	 * another version, nothing is claimed; WordPress still checks the plugin header in the downloaded
-	 * package before it replaces the installed copy.
+	 * The installed copy knows only its own requirements. A file that cannot be read or belongs to
+	 * another version gives none, and the release is then not offered.
 	 *
 	 * @return array<string, string> Any of requires, requires_php and tested.
 	 */

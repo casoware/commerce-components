@@ -131,8 +131,8 @@ The plugin's `Update URI` is `https://github.com/casoware/commerce-components`, 
 
 - reads the public `releases/latest` endpoint without authentication; that endpoint excludes drafts and prereleases
 - accepts only `x.y.z` versions, with an optional `v` prefix, and requires a `casoware-commerce-components.zip` asset
-- takes the WordPress and PHP requirements and the tested version from the `readme.txt` at the release's tag, never from the installed copy; if that file cannot be read or names another version, the update is offered without them, and WordPress still refuses an incompatible package by its plugin header before installing it
-- caches a release for one hour and a failed check, or a release with unknown requirements, for 15 minutes in the `cwcomp_github_release` site transient
+- takes the WordPress and PHP requirements and the tested version from the `readme.txt` at the release's tag, never from the installed copy; if that file cannot be read, names another version or lacks either requirement, no update is offered, because WordPress's automatic updater skips its PHP check for an update that states no requirement
+- caches a release for one hour and a failed check, including one without the requirements, for 15 minutes in the `cwcomp_github_release` site transient
 - supplies the plugin details dialog through `plugins_api`
 
 WordPress.org does not accept plugins that update from another server. The updater is therefore one class that nothing else refers to: a build for that directory leaves out the marked line in the main file, `src/Updater/` and the `Update URI` header.
