@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/casoware/commerce-components/compare/v0.5.0...v0.5.1) (2026-12-28)
+
+
+### Documentation
+
+* link the footer to the project list ([5773b12](https://github.com/casoware/commerce-components/commit/5773b12d8bb3fc0326f9f9e88f3f82c17cb03134))
+
 ## [0.5.0](https://github.com/casoware/commerce-components/compare/v0.4.0...v0.5.0) (2026-12-26)
 
 
